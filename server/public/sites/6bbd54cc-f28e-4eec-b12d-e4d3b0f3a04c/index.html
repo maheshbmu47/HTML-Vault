@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meeting Action Tracker — May 15, 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; }
+
+.prompt-box { 
+  background:#0F172A; color:#E2E8F0; 
+  font-family: 'SF Mono', Monaco, Consolas, monospace; 
+  font-size: 12.5px; line-height: 1.6; white-space:pre-wrap; 
+}
+.copy-btn { transition: all 0.2s; }
+.copy-btn:hover { background:#374151; }
+.copy-btn.copied { background:#16A34A !important; color:white !important; }
+
+.ceo-quote { 
+  border-left: 3px solid #D97706; 
+  background: #FEF3C7; 
+  padding: 10px 14px; 
+  font-style: italic; 
+  color: #78350F; 
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; cursor: pointer;
+  transition: all 0.15s; border: 1px solid transparent;
+  white-space: nowrap;
+}
+.pill-count {
+  background: white; border-radius: 10px;
+  padding: 1px 6px; font-size: 11px; font-weight: 700;
+  min-width: 18px; text-align: center;
+}
+
+.pill-end { background: #FEE2E2; color: #991B1B; border-color: #FECACA; }
+.pill-end.active { background: #DC2626; color: white; border-color: #DC2626; }
+.pill-end.active .pill-count { color: #DC2626; }
+.pill-end:hover:not(.active) { background: #FECACA; }
+
+.pill-close { background: #FFEDD5; color: #9A3412; border-color: #FED7AA; }
+.pill-close.active { background: #EA580C; color: white; border-color: #EA580C; }
+.pill-close.active .pill-count { color: #EA580C; }
+.pill-close:hover:not(.active) { background: #FED7AA; }
+
+.pill-active { background: #DBEAFE; color: #1E40AF; border-color: #BFDBFE; }
+.pill-active.active { background: #2563EB; color: white; border-color: #2563EB; }
+.pill-active.active .pill-count { color: #2563EB; }
+.pill-active:hover:not(.active) { background: #BFDBFE; }
+
+.pill-submit { background: #EDE9FE; color: #5B21B6; border-color: #DDD6FE; }
+.pill-submit.active { background: #7C3AED; color: white; border-color: #7C3AED; }
+.pill-submit.active .pill-count { color: #7C3AED; }
+.pill-submit:hover:not(.active) { background: #DDD6FE; }
+
+.pill-done { background: #D1FAE5; color: #065F46; border-color: #A7F3D0; }
+.pill-done.active { background: #16A34A; color: white; border-color: #16A34A; }
+.pill-done.active .pill-count { color: #16A34A; }
+.pill-done:hover:not(.active) { background: #A7F3D0; }
+
+.pill-all { background: #F3F4F6; color: #1F2937; border-color: #E5E7EB; }
+.pill-all.active { background: #1F2937; color: white; border-color: #1F2937; }
+.pill-all.active .pill-count { color: #1F2937; }
+.pill-all:hover:not(.active) { background: #E5E7EB; }
+
+.learn-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 6px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  background: #FEF3C7; color: #78350F;
+  border: 1px solid #FCD34D; transition: all 0.15s;
+}
+.learn-btn:hover { background: #FCD34D; }
+.learn-btn.active { background: #D97706; color: white; border-color: #D97706; }
+
+.learn-overlay {
+  display: none; position: fixed; top: 0; left: 0; 
+  right: 0; bottom: 0; background: white;
+  z-index: 100; overflow-y: auto;
+}
+.learn-overlay.open { display: block; }
+.learn-overlay-header {
+  position: sticky; top: 0;
+  background: linear-gradient(to right, #FEF3C7, #FDE68A);
+  border-bottom: 3px solid #D97706;
+  padding: 16px 32px; display: flex;
+  align-items: center; justify-content: space-between;
+  z-index: 10;
+}
+.close-learn-btn {
+  background: white; color: #78350F;
+  border: 2px solid #D97706; border-radius: 999px;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 700; cursor: pointer;
+  transition: all 0.15s;
+}
+.close-learn-btn:hover { background: #D97706; color: white; }
+
+.status-dot { 
+  width: 8px; height: 8px; border-radius: 50%; 
+  display: inline-block; flex-shrink: 0; 
+}
+.dot-end { background: #DC2626; }
+.dot-close { background: #EA580C; }
+.dot-active { background: #2563EB; }
+.dot-submit { background: #7C3AED; }
+.dot-done { background: #16A34A; }
+
+.badge-end { background: #DC2626; }
+.badge-close { background: #EA580C; }
+.badge-active { background: #2563EB; }
+.badge-submit { background: #7C3AED; }
+.badge-done { background: #16A34A; }
+
+.main-content {
+  height: calc(100vh - 56px); display: flex;
+}
+
+.client-nav { 
+  background: #F9FAFB; height: 100%; overflow-y: auto;
+  border-right: 1px solid #E5E7EB;
+}
+.client-nav::-webkit-scrollbar { width: 6px; }
+.client-nav::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+
+.client-tab { 
+  border-left: 4px solid transparent; 
+  transition: all 0.15s; cursor: pointer;
+}
+.client-tab:hover { background: white; }
+.client-tab.active { background: white; border-left-color: #2563EB; }
+
+.client-detail { display: none; }
+.client-detail.active { display: block; }
+
+.client-detail-panel { 
+  flex: 1; height: 100%; 
+  overflow-y: auto; padding: 24px;
+}
+.client-detail-panel::-webkit-scrollbar { width: 6px; }
+.client-detail-panel::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+
+.line-clamp-2 {
+  display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.payment-tags {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 12px 16px;
+  background: linear-gradient(to right, #F8FAFC, #F1F5F9);
+  border: 1px solid #E2E8F0; border-radius: 8px;
+  margin-bottom: 16px;
+}
+.payment-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 6px;
+  font-size: 12px; font-weight: 600;
+  border: 1.5px solid;
+}
+.tag-total { background: #F1F5F9; color: #334155; border-color: #CBD5E1; }
+.tag-paid { background: #D1FAE5; color: #065F46; border-color: #6EE7B7; }
+.tag-outstanding { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+.tag-active { background: #FEF3C7; color: #78350F; border-color: #FCD34D; }
+.tag-pending { background: #FFEDD5; color: #9A3412; border-color: #FDBA74; }
+.tag-released { background: #DBEAFE; color: #1E40AF; border-color: #93C5FD; }
+.tag-lost { background: #1F2937; color: white; border-color: #1F2937; }
+.tag-premium { background: #FEF3C7; color: #92400E; border-color: #F59E0B; font-weight: 700; }
+.tag-label {
+  font-size: 10px; font-weight: 500;
+  opacity: 0.8; text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+</style>
+</head>
+<body class="bg-gray-50">
+
+<!-- ============ TOP BAR ============ -->
+<header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50" style="height: 56px;">
+  <div class="h-full px-6 flex items-center justify-between gap-4">
+    
+    <div class="flex items-center gap-3 flex-shrink-0">
+      <h1 class="text-base font-bold text-gray-900">Meeting Action Tracker</h1>
+      <span class="text-xs text-gray-500">
+        May 15, 2026 · 21 clients · 
+        <span class="font-bold text-red-700">$25,335 pending</span>
+      </span>
+    </div>
+    
+    <div class="flex items-center gap-1.5 flex-1 justify-center flex-wrap">
+      <button class="pill pill-end" onclick="filterClients('end', this)">
+        END THIS WEEK <span class="pill-count">3</span></button>
+      <button class="pill pill-close" onclick="filterClients('close', this)">
+        CLOSE THIS MONTH <span class="pill-count">4</span></button>
+      <button class="pill pill-active" onclick="filterClients('active', this)">
+        ACTIVE — PUSH <span class="pill-count">8</span></button>
+      <button class="pill pill-submit" onclick="filterClients('submit', this)">
+        SUBMITTED <span class="pill-count">3</span></button>
+      <button class="pill pill-done" onclick="filterClients('done', this)">
+        ALREADY ENDED <span class="pill-count">3</span></button>
+      <button class="pill pill-all active" onclick="filterClients('all', this)">
+        SHOW ALL <span class="pill-count">21</span></button>
+    </div>
+    
+    <button id="learn-btn" class="learn-btn flex-shrink-0" onclick="toggleLearningOverlay()">
+      📚 Learning Points 
+      <span class="pill-count" style="background:white; color:#78350F;">10</span>
+    </button>
+    
+  </div>
+</header>
+
+<!-- ============ LEARNING OVERLAY ============ -->
+<div id="learn-overlay" class="learn-overlay">
+  <div class="learn-overlay-header">
+    <div>
+      <h2 class="text-xl font-bold text-amber-900">📚 Learning Points & Rules From This Meeting</h2>
+      <p class="text-xs text-amber-800 mt-1">CEO repeated these across multiple clients — agency-wide rules going forward</p>
+    </div>
+    <button class="close-learn-btn" onclick="toggleLearningOverlay()" title="Close (ESC)">×</button>
+  </div>
+  
+  <div class="max-w-5xl mx-auto p-8">
+    
+    <div class="bg-amber-50 border-2 border-amber-400 rounded-lg p-5 mb-4">
+      <div class="flex gap-4 items-start">
+        <div class="w-10 h-10 rounded-full bg-red-700 text-white font-bold text-lg flex items-center justify-center flex-shrink-0">★</div>
+        <div class="flex-1">
+          <div class="font-bold text-gray-900 mb-2 text-lg">85+ Claude Score Is Mandatory For Every Active Client Design</div>
+          <p class="text-sm text-gray-700 mb-3">No design goes to the client without Claude scoring it 85 or above. If the score is lower, the designer reworks it. The CEO is explicit — this is not optional, not a guideline. It is a hard gate. Active clients (current pipeline) must hit 80+ minimum, 85+ target.</p>
+          <div class="ceo-quote">"I compulsorily need 85 plus, let me tell you. Now the active clients, the current clients, in those your score should definitely be 70, 80 plus... The ones we have started since we began this, after that not a single client's score is below 80, 85."</div>
+          <div class="mt-3 text-xs bg-green-100 text-green-900 px-3 py-2 rounded inline-block font-semibold">✓ Implemented — Harshita & other designers now self-check before submission</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-amber-50 border-2 border-amber-400 rounded-lg p-5 mb-4">
+      <div class="flex gap-4 items-start">
+        <div class="w-10 h-10 rounded-full bg-red-700 text-white font-bold text-lg flex items-center justify-center flex-shrink-0">★</div>
+        <div class="flex-1">
+          <div class="font-bold text-gray-900 mb-2 text-lg">Always Use The Client's Own Claude Project Thread For Follow-Ups</div>
+          <p class="text-sm text-gray-700 mb-3">PMs must NOT use personal Claude accounts or generic threads to draft follow-up messages. Every client has their own project — the new message must build cohesively on the last 1-3 messages sent. Personal accounts lose context, generate generic "I wanted to reach out again" messages, and break continuity.</p>
+          <div class="ceo-quote">"The follow-up messages shouldn't be generic like 'I wanted to reach out again.' They need to have context. They should be generated from the Claude thread to maintain cohesiveness. If you use a personal Claude account instead of the project's specific Claude thread, the context is lost, and the message won't flow naturally from the previous interactions."</div>
+          <div class="mt-3 text-xs bg-green-100 text-green-900 px-3 py-2 rounded inline-block font-semibold">✓ Implementation: every prompt in this tracker explicitly says "Paste the last 1-3 messages we sent this client into this thread before drafting"</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-amber-50 border-2 border-amber-400 rounded-lg p-5 mb-4">
+      <div class="flex gap-4 items-start">
+        <div class="w-10 h-10 rounded-full bg-red-700 text-white font-bold text-lg flex items-center justify-center flex-shrink-0">★</div>
+        <div class="flex-1">
+          <div class="font-bold text-gray-900 mb-2 text-lg">The Brain Must Be Updated Continuously — Every Issue Goes In</div>
+          <p class="text-sm text-gray-700 mb-3">When a recurring issue surfaces (video thumbnail in PDF, Upwork "activate" vs "release" confusion, design score gate-keeping), the PM does NOT just solve it for one project. They write it down and feed it to the brain so it reflects across all projects. The first two months of any agent are heavy manual work. After that, shortcut. This is the pattern.</p>
+          <div class="ceo-quote">"You have to inform me what needs to be added to the brain. We have developed the core brain, so you keep adding to that brain. At one point, that brain will become such that whatever problem occurred in one project will reflect in all projects... This is the pattern for any agent we build: for the first two months, regular manual work will be more difficult. Then later it will become very shortcut."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-lg p-5 mb-4 hover:shadow-md transition-shadow">
+      <div class="flex gap-4 items-start">
+        <div class="w-10 h-10 rounded-full bg-amber-600 text-white font-bold text-lg flex items-center justify-center flex-shrink-0">4</div>
+        <div class="flex-1">
+          <div class="font-bold text-gray-900 mb-2 text-lg">PM Mode Activation — Communication Focus, Not Testing Critique</div>
+          <p class="text-sm text-gray-700 mb-3">When Claude has scored a design and made minor issues "ignorable," PMs must NOT carry those flagged issues into the client message. The agent currently mentions things like "I haven't done X, you tell me to do it." A code/slash command should switch modes — testing mode off, PM communication mode on. Focus only on what to reply to the client now.</p>
+          <div class="ceo-quote">"If you want to enter a code, like 'now PM mode activated', testing mode is done. So PM mode is activated, and in PM mode specifically communication mode is activated. So the focus will only be on communication. Now what to reply to the client, focus on that."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-lg p-5 mb-4 hover:shadow-md transition-shadow">
+      <div class="flex gap-4 items-start">
+        <div class="w-10 h-10 rounded-full bg-amber-600 text-white font-bold text-lg flex items-center justify-center flex-shrink-0">5</div>
+        <div class="flex-1">
+          <div class="font-bold text-gray-900 mb-2 text-lg">Practical Upwork Knowledge Must Override Pure Client-Empathy</div>
+          <p class="text-sm text-gray-700 mb-3">The agent currently over-indexes on client empathy and refuses to draft messages it thinks "will make the client uncomfortable" — asking for bonuses, asking for 5-star reviews after WhatsApp shifts, asking to activate (not release) milestones. The CEO says: technically the PM is right, the agent must learn how Upwork actually works. Activate ≠ Release. Bonus tips are part of the platform. Reviews are part of the platform.</p>
+          <div class="ceo-quote">"Sometimes we have to feed him that how work happens in Upwork and he shouldn't just think from the client's perspective. It thinks too much from the client's perspective and the client might feel bad. But if it's a practical thing, he should understand the practical thing too... 'Yes, technically you are right, but emotionally you are wrong.'"</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-lg p-5 mb-4 hover:shadow-md transition-shadow">
+      <div class="flex gap-4 items-start">
+        <div class="w-10 h-10 rounded-full bg-amber-600 text-white font-bold text-lg flex items-center justify-center flex-shrink-0">6</div>
+        <div class="flex-1">
+          <div class="font-bold text-gray-900 mb-2 text-lg">End Negative-Risk Clients First, Then Approach Positive-Review Clients</div>
+          <p class="text-sm text-gray-700 mb-3">Sorting rule when ending a batch of clients: high-chance-of-negative-review first, then no-feedback clients last. Reason — if a positive-review client gets the request before negative ones are quarantined, the order matters for JSS protection. Target: reduce active clients from 30 to 15 by end of month.</p>
+          <div class="ceo-quote">"Keep your sorting the same: the high chances of negative ones should be ended first, and those with no feedback chances should be ended last. After that, give the reviews to other clients who are capable of providing them."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-lg p-5 mb-4 hover:shadow-md transition-shadow">
+      <div class="flex gap-4 items-start">
+        <div class="w-10 h-10 rounded-full bg-amber-600 text-white font-bold text-lg flex items-center justify-center flex-shrink-0">7</div>
+        <div class="flex-1">
+          <div class="font-bold text-gray-900 mb-2 text-lg">Stop Using Figma AI Coding / Vibe-Coding For Big Projects</div>
+          <p class="text-sm text-gray-700 mb-3">Three projects now (Early/Meshmi, the React conversion case, the Alexander Lee job board) have shown that Figma vibe-code output is not usable — Hiren's team ends up manually coding the entire thing anyway. The spacing breaks, the structure isn't proper. The CEO is explicit: never use it. Vibe-code only in controlled scenarios, never on big projects.</p>
+          <div class="ceo-quote">"This is the third project I have heard of where if we do AI coding, it hasn't been useful... I always say no to this, brother. Don't use this type of coding. Never use Figma's AI coding anywhere."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-lg p-5 mb-4 hover:shadow-md transition-shadow">
+      <div class="flex gap-4 items-start">
+        <div class="w-10 h-10 rounded-full bg-amber-600 text-white font-bold text-lg flex items-center justify-center flex-shrink-0">8</div>
+        <div class="flex-1">
+          <div class="font-bold text-gray-900 mb-2 text-lg">When Content Is The Bottleneck — Default Designs Go To Development Anyway</div>
+          <p class="text-sm text-gray-700 mb-3">The designer should NOT be eating 70% of project time waiting for content. Put default images and placeholder content into the design, get it approved, get the milestone released, then handle content/image changes directly in development. The "About Us" content delay should NEVER block design release. Goal: shorten time-to-money.</p>
+          <div class="ceo-quote">"The problem you face is that the designer eats up 70 percent of the total project time. Then they say the deadline is not being met... Simple, you put defaults, get the design approved, and get the amount released. Whatever changes come now should be done directly in development."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-lg p-5 mb-4 hover:shadow-md transition-shadow">
+      <div class="flex gap-4 items-start">
+        <div class="w-10 h-10 rounded-full bg-amber-600 text-white font-bold text-lg flex items-center justify-center flex-shrink-0">9</div>
+        <div class="flex-1">
+          <div class="font-bold text-gray-900 mb-2 text-lg">If Direction Is Unclear, DO NOT Start The Project</div>
+          <p class="text-sm text-gray-700 mb-3">PMs have full freedom to refuse to start a project if requirements aren't clear. This is the protection against another Excel — where pushing forward without scope clarity meant 3-4 months of revisions and a 3-star review. The internal deadline clock starts ticking once 3 days pass without clarity.</p>
+          <div class="ceo-quote">"You have been given all the freedom: if you don't have clear requirements, do not start the project. You have been given all this freedom. If after that your score is down, then there will be a big question mark."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-lg p-5 mb-4 hover:shadow-md transition-shadow">
+      <div class="flex gap-4 items-start">
+        <div class="w-10 h-10 rounded-full bg-amber-600 text-white font-bold text-lg flex items-center justify-center flex-shrink-0">10</div>
+        <div class="flex-1">
+          <div class="font-bold text-gray-900 mb-2 text-lg">MCP Server Migration — Two-Week Aggressive Timeline</div>
+          <p class="text-sm text-gray-700 mb-3">Sahil (Elementor / WordPress frontend), Rimi (backend functionality), Bharat + Gaurav (Shopify) — full automation in 15 days. Plugins are dead — Claude generates the code directly, no need to install plugins. Send Janvi + backend team to the WordPress MCP meetup on May 16. Framer MCP already connected. Webflow MCP not yet available.</p>
+          <div class="ceo-quote">"In the next two weeks, all our automation in WordPress should be completely done. I will keep only 10 people... Plugins will all be done by Claude... Sahil, Rimi, and Jaanvi, you get... somehow, completely automate WordPress. I don't want any headache at all."</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ MAIN LAYOUT ============ -->
+<div class="main-content">
+  
+  <!-- LEFT PANEL -->
+  <aside class="client-nav" style="width: 30%; min-width: 280px;">
+    
+    <div class="bg-gray-100 px-4 py-2 border-b border-gray-200 sticky top-0 z-10">
+      <div class="text-xs font-bold text-gray-700 uppercase tracking-wider">Client Action Plans</div>
+      <div class="text-xs text-gray-500">21 clients · click to view</div>
+    </div>
+    
+    <!-- END THIS WEEK -->
+    <div class="client-tab active px-4 py-3 border-b border-gray-100" data-status="end" onclick="selectClient('jasonlee', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-end"></span>
+          <span class="font-semibold text-sm text-gray-900">Jason Lee</span>
+        </div>
+        <span class="badge-end text-white text-[10px] font-bold px-1.5 py-0.5 rounded">END</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Gold-trading platform · ★ PREMIUM</div>
+      <div class="text-xs font-semibold text-red-700">$8,000 AT RISK · GHOSTING</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">2 months in, $0 released, still in design — use Claude for architecture, finish flows by tomorrow eve.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="end" onclick="selectClient('alexanderlee', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-end"></span>
+          <span class="font-semibold text-sm text-gray-900">Alexander Lee</span>
+        </div>
+        <span class="badge-end text-white text-[10px] font-bold px-1.5 py-0.5 rounded">END</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Job recruitment site · ★ PREMIUM</div>
+      <div class="text-xs font-semibold text-red-700">$1,800 PENDING · SCOPE CREEP</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Phase 1 nearly done, document Phase 2 separately, push release tomorrow eve.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="end" onclick="selectClient('excel', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-end"></span>
+          <span class="font-semibold text-sm text-gray-900">Excel</span>
+        </div>
+        <span class="badge-end text-white text-[10px] font-bold px-1.5 py-0.5 rounded">END</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Skincare landing page</div>
+      <div class="text-xs font-semibold text-black">3-STAR REVIEW · LOST</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Already ended with 3⭐. No recovery — review is final. Learn for next time.</div>
+    </div>
+    
+    <!-- CLOSE THIS MONTH -->
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="close" onclick="selectClient('dragata', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-close"></span>
+          <span class="font-semibold text-sm text-gray-900">Dr. Agata</span>
+        </div>
+        <span class="badge-close text-white text-[10px] font-bold px-1.5 py-0.5 rounded">CLOSE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Articles / publishing site</div>
+      <div class="text-xs font-semibold text-orange-700">$200 PENDING · TOMORROW</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Send deep message TODAY citing Upwork pressure — get verification by Saturday, close tomorrow.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="close" onclick="selectClient('drlakhbirmadahar', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-close"></span>
+          <span class="font-semibold text-sm text-gray-900">Dr. Lakhbir Madahar</span>
+        </div>
+        <span class="badge-close text-white text-[10px] font-bold px-1.5 py-0.5 rounded">CLOSE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Healthcare website · SEO crawl pending</div>
+      <div class="text-xs font-semibold text-orange-700">CLOSE BY SATURDAY</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Crawl indexing pending. Client comes 2-3x/week. Close on his next visit.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="close" onclick="selectClient('josucoyo', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-close"></span>
+          <span class="font-semibold text-sm text-gray-900">Josu Coyo</span>
+        </div>
+        <span class="badge-close text-white text-[10px] font-bold px-1.5 py-0.5 rounded">CLOSE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Wix/Shopify store</div>
+      <div class="text-xs font-semibold text-orange-700">$780 · MONDAY DEV DONE</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Design approved today, Purvish + Bhargav develop by Monday, close next week.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="close" onclick="selectClient('designthefoodlook', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-close"></span>
+          <span class="font-semibold text-sm text-gray-900">Design The Food Look</span>
+        </div>
+        <span class="badge-close text-white text-[10px] font-bold px-1.5 py-0.5 rounded">CLOSE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Animation project</div>
+      <div class="text-xs font-semibold text-orange-700">$2,430 · SUBMIT MONDAY</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Client said "everything looking good, final." Submit milestone, ask for happy ending.</div>
+    </div>
+
+    <!-- ACTIVE - PUSH -->
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="active" onclick="selectClient('john10', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-active"></span>
+          <span class="font-semibold text-sm text-gray-900">John 10</span>
+        </div>
+        <span class="badge-active text-white text-[10px] font-bold px-1.5 py-0.5 rounded">ACTIVE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Development + launch</div>
+      <div class="text-xs font-semibold text-blue-700">$1,950 OUTSTANDING · SUBMIT NOW</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Client silent 12 days. 14-day rule applies — submit $1,800 milestone today.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="active" onclick="selectClient('johnburstin', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-active"></span>
+          <span class="font-semibold text-sm text-gray-900">John Burstin</span>
+        </div>
+        <span class="badge-active text-white text-[10px] font-bold px-1.5 py-0.5 rounded">ACTIVE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Squarespace site, 220 docs of content</div>
+      <div class="text-xs font-semibold text-blue-700">$2,000 PENDING · TUESDAY NIGHT</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Add second designer, all pages by Tue night, start home page dev in parallel.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="active" onclick="selectClient('abdulraihan', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-active"></span>
+          <span class="font-semibold text-sm text-gray-900">Abdul Raihan</span>
+        </div>
+        <span class="badge-active text-white text-[10px] font-bold px-1.5 py-0.5 rounded">ACTIVE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">SEO QA + launch pending</div>
+      <div class="text-xs font-semibold text-blue-700">$1,900 PENDING · STALLED 13 DAYS</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">4 generic follow-ups already. Need cohesive thread-based follow-up referencing his May 2 cosmetic changes ask.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="active" onclick="selectClient('kevinsmith', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-active"></span>
+          <span class="font-semibold text-sm text-gray-900">Kevin Smith</span>
+        </div>
+        <span class="badge-active text-white text-[10px] font-bold px-1.5 py-0.5 rounded">ACTIVE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Political client website</div>
+      <div class="text-xs font-semibold text-blue-700">$1,400 PENDING · SEND TOMORROW</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Animation/hover changes done. Send tomorrow, ask for release + activate launch milestone + collect migration creds.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="active" onclick="selectClient('tristaneyvan', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-active"></span>
+          <span class="font-semibold text-sm text-gray-900">Tristane & Yvan</span>
+        </div>
+        <span class="badge-active text-white text-[10px] font-bold px-1.5 py-0.5 rounded">ACTIVE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Natalie's project (Sahil/Manthan)</div>
+      <div class="text-xs font-semibold text-blue-700">$2,800 OUTSTANDING · DAILY FU</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Major text-container update sent today. Daily follow-ups starting June 12. Keep momentum.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="active" onclick="selectClient('brandonbear', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-active"></span>
+          <span class="font-semibold text-sm text-gray-900">Brandon Bear</span>
+        </div>
+        <span class="badge-active text-white text-[10px] font-bold px-1.5 py-0.5 rounded">ACTIVE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Hourly · 50-hr block + extras</div>
+      <div class="text-xs font-semibold text-blue-700">MVP MONDAY · MAYUR BHAI</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Client happy — said "never expected this good." MVP launch Monday, Phase 2 to follow.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="active" onclick="selectClient('ramnit', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-active"></span>
+          <span class="font-semibold text-sm text-gray-900">Ramnit (Sonia)</span>
+        </div>
+        <span class="badge-active text-white text-[10px] font-bold px-1.5 py-0.5 rounded">ACTIVE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Hourly · returning old client</div>
+      <div class="text-xs font-semibold text-blue-700">HOURLY · TODAY'S MEETING</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Theme + product updates. Watch chat feed carefully — two projects in one thread, mistakes have cost us before.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="active" onclick="selectClient('carolynkim', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-active"></span>
+          <span class="font-semibold text-sm text-gray-900">Carolyn Kim (Wordford 00)</span>
+        </div>
+        <span class="badge-active text-white text-[10px] font-bold px-1.5 py-0.5 rounded">ACTIVE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Squarespace · content stuck on About Us</div>
+      <div class="text-xs font-semibold text-blue-700">$800 OUTSTANDING · CONTENT BLOCK</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Use defaults, start dev in parallel, push About Us release today.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="active" onclick="selectClient('arman', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-active"></span>
+          <span class="font-semibold text-sm text-gray-900">Arman</span>
+        </div>
+        <span class="badge-active text-white text-[10px] font-bold px-1.5 py-0.5 rounded">ACTIVE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Many edits remaining</div>
+      <div class="text-xs font-semibold text-blue-700">FEEDBACK PENDING · NOT THIS WEEK</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Won't finish this week. Two paths — end now (client unhappy) or finish edits. Finish edits.</div>
+    </div>
+
+    <!-- SUBMITTED -->
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="submit" onclick="selectClient('dustysny', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-submit"></span>
+          <span class="font-semibold text-sm text-gray-900">Dustys NY</span>
+        </div>
+        <span class="badge-submit text-white text-[10px] font-bold px-1.5 py-0.5 rounded">SUBMIT</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Development + go-live</div>
+      <div class="text-xs font-semibold text-purple-700">$495 · SUBMIT TODAY</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">$315 dev done + $180 live ready. Submit both today, close in 2 days.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="submit" onclick="selectClient('manavfiverr', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-submit"></span>
+          <span class="font-semibold text-sm text-gray-900">Manav (Fiverr)</span>
+        </div>
+        <span class="badge-submit text-white text-[10px] font-bold px-1.5 py-0.5 rounded">SUBMIT</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Multi-page Fiverr build</div>
+      <div class="text-xs font-semibold text-purple-700">$2,400 · 2 WEEKS IN</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">No releases yet. Client not very active but sending pages daily. Push for first milestone.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="submit" onclick="selectClient('slimfast', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-submit"></span>
+          <span class="font-semibold text-sm text-gray-900">Slim Fast / Love The Design</span>
+        </div>
+        <span class="badge-submit text-white text-[10px] font-bold px-1.5 py-0.5 rounded">SUBMIT</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Two mini-projects, $1,400 each</div>
+      <div class="text-xs font-semibold text-purple-700">DESIGN APPROVED · DAILY FU</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Client said "loves the design." First MS released. Awaiting feedback to activate $600 next.</div>
+    </div>
+
+    <!-- DONE -->
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="done" onclick="selectClient('keepempowering', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-done"></span>
+          <span class="font-semibold text-sm text-gray-900">Keep Empowering</span>
+        </div>
+        <span class="badge-done text-white text-[10px] font-bold px-1.5 py-0.5 rounded">DONE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Two completed projects</div>
+      <div class="text-xs font-semibold text-green-700">5⭐ · CLIENT ENDED TODAY</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Both milestones released, 5-star reviews on previous, client requested to end today.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="done" onclick="selectClient('roman', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-done"></span>
+          <span class="font-semibold text-sm text-gray-900">Roman</span>
+        </div>
+        <span class="badge-done text-white text-[10px] font-bold px-1.5 py-0.5 rounded">DONE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Closed yesterday</div>
+      <div class="text-xs font-semibold text-green-700">ENDED · NO ACTION</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Project closed. No follow-up required.</div>
+    </div>
+
+    <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="done" onclick="selectClient('william', this)">
+      <div class="flex items-start justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <span class="status-dot dot-done"></span>
+          <span class="font-semibold text-sm text-gray-900">William</span>
+        </div>
+        <span class="badge-done text-white text-[10px] font-bold px-1.5 py-0.5 rounded">DONE</span>
+      </div>
+      <div class="text-xs text-gray-600 mb-1">Bonus owed, traveling</div>
+      <div class="text-xs font-semibold text-green-700">$1,100 BONUS · THIS WEEKEND</div>
+      <div class="text-xs text-gray-500 mt-1 line-clamp-2">Client apologized for delay, will sort by weekend. Bonus, not new contract.</div>
+    </div>
+    
+  </aside>
+  
+  <!-- RIGHT PANEL -->
+  <main class="client-detail-panel">
+
+    <!-- ====== JASON LEE ====== -->
+    <div id="detail-jasonlee" class="client-detail active">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#1</span>
+            <h2 class="text-xl font-bold text-gray-900">Jason Lee</h2>
+          </div>
+          <p class="text-sm text-gray-600">Gold-trading platform (WordPress → React) · PM: Manav (Yuvraj on design/architecture)</p>
+        </div>
+        <span class="badge-end text-white text-xs font-bold px-3 py-1 rounded">END THIS WEEK</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-premium"><span class="tag-label">⭐</span> PREMIUM</div>
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $8,000</div>
+        <div class="payment-tag tag-released"><span class="tag-label">Released</span> $0</div>
+        <div class="payment-tag tag-outstanding"><span class="tag-label">Outstanding</span> $8,000</div>
+        <div class="payment-tag tag-active"><span class="tag-label">M1 active</span> $1,800</div>
+        <div class="payment-tag tag-lost" style="background:#EA580C; border-color:#EA580C;"><span class="tag-label">Project</span> 2 MONTHS IN</div>
+        <div class="payment-tag tag-lost" style="background:#DC2626; border-color:#DC2626;"><span class="tag-label">Risk</span> GHOSTING PATTERN</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Started March 9. Two months in, $0 released. Client agreed to convert from WordPress to React. Three flows: User, Admin, Website. User flow approved, Admin flow ~80% (Yuvraj/Bhavin → Yuvraj solo now). M1 ("UI/UX Design and Figma Prototype") still active because the third flow isn't finished. An hour-long Upwork meeting wasn't recorded — Upwork ticket raised but recording never received, so the team is working from partial memory. Client has complex requirements around gold tax logic (different for buy vs sell) that were never fully captured. The Figma vibe-coding output from the first phase is unusable — Hiren's team is rebuilding it manually anyway.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Yuvraj finishes all three flows by tomorrow evening (Monday absolute latest). Upload all flows + chat transcripts + missing-meeting context to Claude. Tell Claude the objective, ask for architecture suggestions, then ask Claude what questions need to be asked in the next client meeting to extract full clarity on the gold-tax logic. Schedule the meeting for Saturday if client comes, else Monday. Test Claude design tokens here (subscription is sitting unused). Hand React development to Hiren's team — no more vibe-coding.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"If after two months you are still at this stage, I wonder where this project will go. It's a big project. Again, your 'ghosting' will start; one or two thousand will be released, and then you will take a loss of six thousand... Otherwise, you will lose this $8,000 client. You are handling it, so do it this way. Tell Yuvraj to finish the flows by the end of the day tomorrow."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Jason's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-jasonlee" onclick="copyText('cbtn-jasonlee','ptxt-jasonlee')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-jasonlee" class="prompt-box rounded p-4 pr-24">Generate an architecture clarification message + meeting-prep questions for Jason Lee (gold-trading platform, $8K project).
+
+CEO's exact direction from May 15, 2026 meeting:
+"If after two months you are still at this stage, I wonder where this project will go. Again, your 'ghosting' will start; one or two thousand will be released, and then you will take a loss of six thousand... You have to use Claude's help for the architecture of the Gold project. Once the whole concept is explained, he will build it, and then we can convince the client that this is how it needs to proceed. We have to push for it; otherwise, this Gold project won't finish. It needs scalability."
+
+Context CEO referenced:
+- Project started March 9, two months in, $0 released, M1 ($1,800) still active
+- Three flows: User (approved), Admin (~80% with Yuvraj), full Website
+- Original Upwork meeting recording NEVER received — Upwork ticket raised, recording never came, team working from partial memory
+- Client has complex gold-tax logic (different for buy vs sell) never fully captured
+- Figma vibe-code from Phase 1 was unusable, Hiren's team rebuilt manually anyway
+- Yuvraj uses ChatGPT currently — CEO wants Claude for architecture going forward
+- Client is "very functional" personality — only cares about functionality, approves design without really looking
+- Claude design tokens subscription is paid for but unused — this is the project to test it on
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages we sent Jason into this thread. The new message must build on them, not start from zero. Also paste everything you remember (or have in notes) from the unrecorded Upwork meeting — Claude needs that context to draft architecture questions.
+
+What I need:
+1. First, generate the ARCHITECTURE PROPOSAL — given the user flow + admin flow + website flow we've built, what is the right scalable architecture for a gold-trading platform with separate tax logic for buy and sell? Output as something Yuvraj can show the client.
+2. Then generate 8-12 SPECIFIC CLARIFICATION QUESTIONS to ask Jason in the Saturday/Monday meeting — questions that surface every gold-tax edge case, every transaction flow, every admin-level decision he hasn't yet articulated. Be ruthlessly specific.
+3. Then generate the actual client MESSAGE — short, functional tone matching Jason's personality, telling him: "We've taken your feedback on the React conversion, finished all three flows, and prepared an architecture review. We'd like 45 minutes Saturday or Monday to walk through it and confirm the gold-tax logic. Here's the link to the latest flows."
+4. Do NOT mention the missing meeting recording to the client.
+5. Do NOT apologize for the 2-month duration — the React pivot was a joint decision.
+
+CEO's tone direction: functional and direct, not emotional. Jason responds to functionality, not aesthetics. Sound like someone who has the architecture handled, not like someone catching up.
+
+Length: Client message — 4-6 sentences. Architecture proposal — 1 page. Questions list — 8-12 bullets.
+
+⚠ FLAG FOR LEADERSHIP REVIEW: This is a $8K premium client with $0 released after 2 months. Send all three outputs (architecture + questions + client message) to leadership before sending the message to the client.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== ALEXANDER LEE ====== -->
+    <div id="detail-alexanderlee" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#2</span>
+            <h2 class="text-xl font-bold text-gray-900">Alexander Lee (A.L. Lee)</h2>
+          </div>
+          <p class="text-sm text-gray-600">Job recruitment platform · PM: unspecified (Shriya + Juhi on changes)</p>
+        </div>
+        <span class="badge-end text-white text-xs font-bold px-3 py-1 rounded">END THIS WEEK</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-premium"><span class="tag-label">⭐</span> PREMIUM</div>
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $8,000</div>
+        <div class="payment-tag tag-released"><span class="tag-label">Released</span> $5,100</div>
+        <div class="payment-tag tag-outstanding"><span class="tag-label">Outstanding</span> $1,800</div>
+        <div class="payment-tag tag-active"><span class="tag-label">Final MS</span> $1,800</div>
+        <div class="payment-tag tag-lost" style="background:#DC2626; border-color:#DC2626;"><span class="tag-label">Rule</span> NO PHASE 2 INTAKE NOW</div>
+        <div class="payment-tag tag-lost" style="background:#EA580C; border-color:#EA580C;"><span class="tag-label">Risk</span> NEVER REVIEWS</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Job recruitment platform. $5,100 released of $8,000; $1,800 final milestone active. Built with AI coding originally — Hiren confirmed the React code wasn't usable, rebuilt manually. Designer also did rework because spacing wasn't matching in testing. Client gives constant out-of-scope changes — already proposed a separate $6K Phase 2 budget but the client said "we'll do it later." Edits arrive daily. Was supposed to launch this week. There was also a 15-day confusion where developer and client were checking different Figma dashboards.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Shriya + Juhi finish today's changes tomorrow. If done, launch next week. Tell the client his current scope is complete — release the $1,800 final milestone. Hand him the Phase 2 documentation separately (all the change requests we've been noting). The client doesn't give reviews so don't push for one. Go live AFTER release — don't hand over server/code access before money is in. Keep credentials with us until launch.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"You are not supposed to do all that. You just keep writing it down. Now, once this is finished, you have to tell him that your first scope is completed, you release the amount. Secondly, for whatever changes and additional work you had mentioned, I have made the documentation for it, I am sending it to you in a while."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Alexander's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-alexanderlee" onclick="copyText('cbtn-alexanderlee','ptxt-alexanderlee')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-alexanderlee" class="prompt-box rounded p-4 pr-24">Generate two outputs for Alexander Lee (job recruitment platform, $8K): (a) a scope-closure client message, and (b) a Phase 2 documentation handover.
+
+CEO's exact direction from May 15, 2026 meeting:
+"Keep noting that down. Tell him, I am noting all this down and preparing the documentation for the second phase... You are not supposed to do all that. You just keep writing it down. Now, once this is finished, you have to tell him that your first scope is completed, you release the amount. Secondly, for whatever changes and additional work you had mentioned, I have made the documentation for it, I am sending it to you in a while. So check it, whatever you want to add or delete from this, do it, and then we can start this Phase 2."
+
+Context CEO referenced:
+- $5,100 of $8,000 released, $1,800 final milestone active
+- React vibe-code from Figma was unusable, Hiren rebuilt manually
+- Client constantly asks for out-of-scope additions, separate $6K Phase 2 budget already mentioned but client wants to defer
+- 15-day Figma dashboard mix-up — dev and client checking different versions
+- Client never gives reviews (low review-extraction probability)
+- Server credentials and code should stay with us until final release
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages exchanged with Alexander into this thread. Also paste your running notes of every out-of-scope request he's made over the last month — those become the Phase 2 doc.
+
+What I need:
+1. A SCOPE-CLOSURE MESSAGE that tells Alexander: today's changes are wrapping up, his original scope is fully delivered, please release the final $1,800, and we'll launch immediately after.
+2. The PHASE 2 DOCUMENT — every out-of-scope request he's mentioned, organized into modules with rough scope and pricing (anchor to the $6K he already saw, but break it down).
+3. Do NOT ask for a review — he doesn't give them.
+4. Do NOT hand over server access or code until release is processed.
+5. Do NOT include any of the new daily edits in this milestone — those go in Phase 2.
+
+CEO's tone direction: firm but polite. He's getting Phase 2 documentation — that's the gift. The price of that gift is releasing the current scope. Don't be apologetic about saying "this is out of scope."
+
+Length: Client message — 5-7 sentences. Phase 2 doc — 1-2 pages, structured.
+
+⚠ FLAG FOR LEADERSHIP REVIEW: Premium client, scope-creep dispute risk. Send the scope-closure message to leadership before sending to client.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== EXCEL ====== -->
+    <div id="detail-excel" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#3</span>
+            <h2 class="text-xl font-bold text-gray-900">Excel</h2>
+          </div>
+          <p class="text-sm text-gray-600">Skincare landing page · PM: unspecified · Project ended</p>
+        </div>
+        <span class="badge-end text-white text-xs font-bold px-3 py-1 rounded">END THIS WEEK</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $1,100</div>
+        <div class="payment-tag tag-paid"><span class="tag-label">Paid</span> $1,100</div>
+        <div class="payment-tag tag-lost"><span class="tag-label">Review</span> 3 STARS (FINAL)</div>
+        <div class="payment-tag tag-lost" style="background:#DC2626; border-color:#DC2626;"><span class="tag-label">Status</span> NO RECOVERY</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">Use</span> LEARNING FILE ONLY</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">3-star review already in. Client cited "design judgment, attention to detail, revision consistency, competing priorities." Privacy policy was promised but never delivered (we asked the client 3-4 times for it, they said they don't have it — but the review faults us anyway). Project came in at $1,100 with no branding, no content, no e-commerce, just a skincare product to market. The client expected high-level work but wanted unlimited revisions for the small budget. Took 3-4 months on 3-4 pages because of constant revision cycles. Refund requested on a separate $100 piece — CEO said no refund.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">No recovery action. Review is final, client is not changing it. The CEO's instruction is to extract the LEARNING and move on. The learning: scope was ambiguous from day one (no branding, no content, no clarity on revision count), we should have refused to start without clear requirements. The 85+ Claude score gate + the "if requirements aren't clear, don't start" rule both trace back to this case.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"He has given such a negative review. But survey functionality, core business was never mentioned as a built-in. Privacy policy never delivered. In the end, I asked for the privacy policy three to four times, but they said they don't have it. What review has been given to you?... Anyway, this has ended. He is not going to change the review."</div>
+
+      <div class="bg-gray-100 border border-gray-300 rounded p-4 text-center text-sm text-gray-600 mt-4">
+        ✓ No client-facing action needed. Contract is closed. Use this as the case study for the "don't start without requirements" + "85+ score gate" rules.
+      </div>
+    </div>
+
+    <!-- ====== DR. AGATA ====== -->
+    <div id="detail-dragata" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#4</span>
+            <h2 class="text-xl font-bold text-gray-900">Dr. Agata</h2>
+          </div>
+          <p class="text-sm text-gray-600">Articles/publishing site · PM: unspecified</p>
+        </div>
+        <span class="badge-close text-white text-xs font-bold px-3 py-1 rounded">CLOSE THIS MONTH</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $1,000</div>
+        <div class="payment-tag tag-paid"><span class="tag-label">Released</span> $800</div>
+        <div class="payment-tag tag-active"><span class="tag-label">M5 active</span> $200</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">Target</span> CLOSE BY SATURDAY</div>
+        <div class="payment-tag tag-released" style="background:#D1FAE5; color:#065F46; border-color:#6EE7B7;"><span class="tag-label">Mood</span> CLIENT HAPPY</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Five milestones of $200 each. Four released, final $200 active. All her feedback addressed. Site is live, she's testing article uploads herself. She's a doctor, comes online only when she has free time — semi-active to active pattern. She specifically said she doesn't want to be increasingly dependent on the PM, so we provided Loom videos for self-service. Only remaining item is Google Crawl verification. Loom training in office already done.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Send a "deep" message today citing Upwork pressure as the reason. Tell her: it's been X days, Upwork is pushing me, can you give the verification by Saturday so we can close. Frame it as a request, not a demand. Reassure her that closing the contract doesn't end the relationship — we'll keep supporting her on articles afterward, she won't be left stranded. Close on Saturday or whenever she next comes online, whichever is sooner.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"Practically you have to explain to the client that 'I'll be there to support you and guide you how to do that, you won't be dependent on me, don't worry at all. Since it's not active, please help me to close this contract.'"</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Dr. Agata's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-dragata" onclick="copyText('cbtn-dragata','ptxt-dragata')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-dragata" class="prompt-box rounded p-4 pr-24">Generate a "deep" closure message for Dr. Agata (articles website, $1,000 project, 4 of 5 milestones released).
+
+CEO's exact direction from May 15, 2026 meeting:
+"Again, we have to send one deep message to her stating, 'It's been this many days, and Upwork is pushing me for this thing, so can you please put a bit more effort and time to get me this thing by Saturday?'... Practically you have to explain to the client that 'I'll be there to support you and guide you how to do that, you won't be dependent on me, don't worry at all. Since it's not active, please help me to close this contract.' Let's close it tomorrow. Let's do it quickly. Give the reason, whenever you get things done, there should be a reason from your side why you want them to do this."
+
+Context CEO referenced:
+- 4 of 5 milestones released ($800 of $1,000); final $200 active
+- All feedback addressed, site is live, she's testing article uploads
+- She explicitly said she doesn't want to be dependent on PM — Loom videos already provided
+- She's a doctor; comes online sporadically when free
+- Only blocker: Google Crawl / Search Console verification from her side
+- Loom training session already done in office
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages we sent her into this thread. The message must build on them — she's been told "I'll follow up" multiple times, so don't say it again. This time give a concrete WHY.
+
+What I need:
+A single message that:
+1. Opens with warmth — acknowledges she's busy with her practice
+2. Gives the specific REASON we need closure: Upwork is pushing for milestone resolution, the active milestone is affecting our profile
+3. Asks her to give the Google Search Console verification by Saturday
+4. EXPLICITLY reassures her: "Closing the contract does not end our support. I'll continue to be available to guide you on adding articles whenever you need help — you won't be dependent, you'll just have me on call. The contract closure is procedural, not relational."
+5. Do NOT mention "Upwork pushing" in a way that sounds desperate — frame it as platform mechanics
+6. Do NOT list the milestones she still needs to do — there's only one tiny step left, keep it light
+
+CEO's tone direction: graceful, warm, reassuring. The CEO specifically said "give the reason" — Dr. Agata responds to explanations, not pressure. This is a happy ending, write it that way.
+
+Length: 5-7 sentences. Single paragraph or two short ones.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== DR. LAKHBIR ====== -->
+    <div id="detail-drlakhbirmadahar" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#5</span>
+            <h2 class="text-xl font-bold text-gray-900">Dr. Lakhbir Madahar</h2>
+          </div>
+          <p class="text-sm text-gray-600">Healthcare website · PM: unspecified</p>
+        </div>
+        <span class="badge-close text-white text-xs font-bold px-3 py-1 rounded">CLOSE THIS MONTH</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> Amount: not stated in meeting</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">Target</span> CLOSE WITHIN 2 DAYS</div>
+        <div class="payment-tag tag-lost" style="background:#EA580C; border-color:#EA580C;"><span class="tag-label">Blocker</span> GOOGLE INDEX NOT CRAWLING</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Work almost done. Issue: Google Search Console isn't indexing the site — the crawl isn't happening from the SEO side. Client said let me know when it's resolved. Client comes online only 2-3 times per week. Yesterday was a visit day, so next expected visit is Saturday, then verification can come, then close.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">CEO is specific: close on Saturday — the day he comes online. No delay beyond that. "Whatever day he comes, get it closed in two days." Resolve the crawl issue NOW so when he opens his computer Saturday, the verification is the only thing waiting.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"So close it on Saturday. I just don't have the time to delay it by a minute, I just don't want to delay it. Saturday it will come. He will close it on Saturday itself. Whatever day he comes, get it closed in two days."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Dr. Lakhbir's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-drlakhbirmadahar" onclick="copyText('cbtn-drlakhbirmadahar','ptxt-drlakhbirmadahar')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-drlakhbirmadahar" class="prompt-box rounded p-4 pr-24">Generate a Saturday-closure message for Dr. Lakhbir Madahar (healthcare website).
+
+CEO's exact direction from May 15, 2026 meeting:
+"So close it on Saturday. I just don't have the time to delay it by a minute, I just don't want to delay it. Saturday it will come. He will close it on Saturday itself. Whatever day he comes, get it closed in two days."
+
+Context CEO referenced:
+- Work is almost done
+- Google Search Console isn't indexing the site — crawl issue from SEO side
+- Client comes online only 2-3 times per week
+- Yesterday was a visit day, Saturday is the next expected visit
+- We have to resolve the crawl issue BEFORE Saturday so the only thing waiting for him is verification
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages exchanged with Dr. Lakhbir into this thread. Build on what was already said about the crawl issue.
+
+What I need:
+A message that:
+1. Confirms the Google indexing/crawl issue is now resolved (assume the QA team fixes it before this is sent — verify before sending)
+2. Asks him to do the Search Console verification when he's next online on Saturday
+3. Confirms the work is complete on our side and we can close the contract right after verification
+4. Offers a 5-star happy-ending tone — politely makes space for a review without explicitly demanding it
+5. Do NOT pressure him about the 2-3 visits/week pattern — that's his life, respect it
+
+CEO's tone direction: efficient, warm, "happy ending." This client doesn't need handholding, he just needs a clean closure path.
+
+Length: 4-5 sentences.
+
+Note for PM: confirm with the SEO team that the crawl/indexing is actually fixed BEFORE sending this. Don't send a message claiming resolution if it isn't resolved.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== JOSU COYO ====== -->
+    <div id="detail-josucoyo" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#6</span>
+            <h2 class="text-xl font-bold text-gray-900">Josu Coyo</h2>
+          </div>
+          <p class="text-sm text-gray-600">Wix/Shopify store · PM: unspecified (Purvish + Bhargav on dev)</p>
+        </div>
+        <span class="badge-close text-white text-xs font-bold px-3 py-1 rounded">CLOSE THIS MONTH</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $780</div>
+        <div class="payment-tag tag-released"><span class="tag-label">Released</span> $0</div>
+        <div class="payment-tag tag-outstanding"><span class="tag-label">Outstanding</span> $780</div>
+        <div class="payment-tag tag-active"><span class="tag-label">M1 ready</span> design done</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">Dev deadline</span> MONDAY</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Started April 9. New project. Design phase confirmed today — first time we're moving to dev. Initial doc was incomplete; the platform (Wix vs Shopify) was confirmed weeks after kickoff. Design phase took ~5 weeks. Total $780, nothing released yet. CEO is okay with the timeline but wants no further delay. M1 release request sent today.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Hand development to Purvish + Bhargav with a Monday deadline. Three days (today is Thursday — Friday, Saturday, Monday). Dev testing also done by Monday. Close next week. Don't wait for one developer (Vibhuti) who's already loaded.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"It's not like that, it's not like that. Why would I sit and wait for him? Today is Thursday, today you assigned it, the store and all got created, today the setup and all will be done. So 1 or 2 days, and Monday, 3 days have been given... They will finish it in three days. After finishing, they will check. On Monday, development will finish, along with dev testing. Yes, so next week this project should be closed."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Josu's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-josucoyo" onclick="copyText('cbtn-josucoyo','ptxt-josucoyo')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-josucoyo" class="prompt-box rounded p-4 pr-24">Generate a milestone-1 release request + dev-kickoff confirmation message for Josu Coyo (Wix/Shopify store, $780).
+
+CEO's exact direction from May 15, 2026 meeting:
+"It's not like that. They will finish it in three days. After finishing, they will check. On Monday, development will finish, along with dev testing. Yes, so next week this project should be closed."
+
+Context CEO referenced:
+- Started April 9, design phase took ~5 weeks (platform confirmation took time)
+- Design phase confirmed today, M1 release request already sent today
+- Purvish + Bhargav are developing, Monday deadline (today Thursday → Fri/Sat/Mon)
+- Dev testing also wraps Monday
+- Target close: next week
+- Total contract $780, $0 released yet
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages exchanged with Josu into this thread, especially today's design-approval thread.
+
+What I need:
+A short message that:
+1. Thanks him for approving the design today
+2. Confirms we've started development immediately and will have the store fully built + tested by Monday
+3. Asks him to release the first milestone now that design is signed off
+4. Sets expectation: by mid next week, he should have a working store to test
+5. Do NOT promise launch on Monday — that's our INTERNAL dev deadline. External launch is mid next week.
+
+CEO's tone direction: efficient, builder energy. He's been waiting through a slow design phase — now show him we move fast in development.
+
+Length: 4-5 sentences.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== DESIGN THE FOOD LOOK ====== -->
+    <div id="detail-designthefoodlook" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#7</span>
+            <h2 class="text-xl font-bold text-gray-900">Design The Food Look</h2>
+          </div>
+          <p class="text-sm text-gray-600">Animation project · PM: unspecified (Sahil on submission)</p>
+        </div>
+        <span class="badge-close text-white text-xs font-bold px-3 py-1 rounded">CLOSE THIS MONTH</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $3,430</div>
+        <div class="payment-tag tag-paid"><span class="tag-label">Paid</span> $1,000</div>
+        <div class="payment-tag tag-outstanding"><span class="tag-label">Outstanding</span> $2,430</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">Mood</span> CLIENT SAID "FINAL"</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">Action</span> SUBMIT NOW</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Animation project — R&D-heavy, that's why it took time. Client has officially said "final, everything is looking good." $1,000 paid, $2,430 remaining. Sahil has been told to submit the milestone. If Sahil doesn't, CEO will personally submit it.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Submit milestone today. After client releases, end the contract. Also ask for a happy ending — review request, properly framed since this client gave the "final, everything looking good" signal.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"Submit it. You submit it, so he will come and release it. When he releases it, he will end the contract... Then message him also saying, can we conclude with a happy ending."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Design The Food Look's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-designthefoodlook" onclick="copyText('cbtn-designthefoodlook','ptxt-designthefoodlook')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-designthefoodlook" class="prompt-box rounded p-4 pr-24">Generate a milestone-submission notification + happy-ending review request for Design The Food Look (animation project, $3,430).
+
+CEO's exact direction from May 15, 2026 meeting:
+"This is finished, let's submit it. The client said final, everything is looking good. Sahil is also there, he has been told. If he doesn't do it, I will submit it... Then message him also saying, can we conclude with a happy ending."
+
+Context CEO referenced:
+- $1,000 paid of $3,430; $2,430 outstanding
+- Animation R&D-heavy, that's why timeline was long
+- Client explicitly said "final, everything is looking good"
+- Sahil has been told to submit the milestone
+- This is a positive-review candidate
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages exchanged with this client into this thread, especially the one where they said "final, everything looking good."
+
+What I need:
+A short two-part message:
+1. PART 1 — Confirms we've submitted the milestone for release and asks them to review and release it
+2. PART 2 — Frames a happy-ending: "It's been a great experience building this with you. If you've been happy with the work, we'd be genuinely grateful for a review — it helps us land more projects like this one." Phrase it warmly, not transactionally.
+3. Do NOT use the phrase "5 stars" or anything that feels like coaching the review — that's against Upwork policy and feels gross
+4. Do NOT apologize for the timeline — they said it was final and good
+
+CEO's tone direction: warm, accomplished, celebratory. This is a project that turned out well, write it like a creative collaborator wrapping up.
+
+Length: 5-7 sentences total across both parts. Could be one message with two paragraphs.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== JOHN 10 ====== -->
+    <div id="detail-john10" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#8</span>
+            <h2 class="text-xl font-bold text-gray-900">John 10</h2>
+          </div>
+          <p class="text-sm text-gray-600">Development + launch · PM: unspecified</p>
+        </div>
+        <span class="badge-active text-white text-xs font-bold px-3 py-1 rounded">ACTIVE — PUSH</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $3,150</div>
+        <div class="payment-tag tag-paid"><span class="tag-label">Released</span> $1,200</div>
+        <div class="payment-tag tag-outstanding"><span class="tag-label">Outstanding</span> $1,950</div>
+        <div class="payment-tag tag-active"><span class="tag-label">Dev MS active</span> $1,800</div>
+        <div class="payment-tag tag-pending"><span class="tag-label">Launch MS</span> $150</div>
+        <div class="payment-tag tag-lost" style="background:#DC2626; border-color:#DC2626;"><span class="tag-label">Client silent</span> 12 DAYS</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">Rule</span> 14-DAY AUTO-RELEASE OK</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Total $3,150. $1,200 released, $1,800 dev milestone active, $150 launch milestone pending. Everything development-side is complete — waiting for client to review and give feedback. Client was active when QA was happening, then went silent. Last message sent: 12 days ago. PM admitted they waited two weeks to follow up — CEO flagged this as unacceptable.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Submit the $1,800 milestone NOW — don't wait for the full 14 days. We have the right to submit; if no response, Upwork auto-releases. Hold the $150 launch milestone for later, release it once they engage. Send a final follow-up message before submitting, to give them one last chance to engage on good terms.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"The milestone is active for 1800, so they have to submit it. We shouldn't wait for 14 days; we have the right to submit it now. If they don't reply, it will automatically release the payment. If we need to, we can release the remaining 150 later, but we should definitely release the 1800 now... Two follow-ups were missed, and this is unacceptable."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In John 10's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-john10" onclick="copyText('cbtn-john10','ptxt-john10')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-john10" class="prompt-box rounded p-4 pr-24">Generate a final-follow-up + milestone-submission notification for John 10 (development project, $3,150).
+
+CEO's exact direction from May 15, 2026 meeting:
+"The milestone is active for 1800, so they have to submit it. We shouldn't wait for 14 days; we have the right to submit it now. If they don't reply, it will automatically release the payment. If we need to, we can release the remaining 150 later, but we should definitely release the 1800 now... Two follow-ups were missed, and this is unacceptable."
+
+Context CEO referenced:
+- $1,200 released, $1,800 dev milestone active, $150 launch milestone pending
+- Development is complete, awaiting client review/feedback
+- Client was engaged through QA, then went silent
+- Last message sent: 12 days ago — TWO follow-ups missed on our side, CEO flagged this
+- Right to submit now under Upwork's 14-day rule
+- Hold $150 launch milestone for later
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages we sent John into this thread. Build on the QA conversation — DO NOT start fresh.
+
+What I need:
+A two-part message strategy:
+1. PART 1 (send TODAY) — Final attempt at engagement: "Hi John, following up on QA completion 12 days ago. Development is fully delivered and I'd love your feedback. Could you give the build a look this week so we can wrap up the dev milestone?"
+2. PART 2 (send 48 hours later if no reply) — Submission notification: "Since I haven't heard back, I'm submitting the $1,800 development milestone today. The launch milestone ($150) stays open — happy to support whenever you're ready to go live."
+3. Generate BOTH messages. Do NOT mention the 14-day rule explicitly — just act on it.
+4. Do NOT apologize for our missed follow-ups. He doesn't know about them.
+5. Do NOT be passive-aggressive about the silence — give him a clean off-ramp.
+
+CEO's tone direction: professional, not desperate. The 12-day silence is on him, not us. We're acting on Upwork mechanics, not begging.
+
+Length: PART 1 — 3-4 sentences. PART 2 — 3-4 sentences.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== JOHN BURSTIN ====== -->
+    <div id="detail-johnburstin" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#9</span>
+            <h2 class="text-xl font-bold text-gray-900">John Burstin</h2>
+          </div>
+          <p class="text-sm text-gray-600">Squarespace site (~25 pages, 220 docs of content) · PM: unspecified (Riti + Hasini)</p>
+        </div>
+        <span class="badge-active text-white text-xs font-bold px-3 py-1 rounded">ACTIVE — PUSH</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $2,500</div>
+        <div class="payment-tag tag-paid"><span class="tag-label">Released</span> $500</div>
+        <div class="payment-tag tag-outstanding"><span class="tag-label">Outstanding</span> $2,000</div>
+        <div class="payment-tag tag-active"><span class="tag-label">Design MS active</span> $1,000</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">Deadline</span> ALL PAGES BY TUE NIGHT</div>
+        <div class="payment-tag tag-lost" style="background:#EA580C; border-color:#EA580C;"><span class="tag-label">Content</span> 220 DOCS, UNSTRUCTURED</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Total $2,500. $500 paid (sitemap milestone released). $1,000 design milestone active. Squarespace site, ~25 pages. Client has 220+ documents of unstructured content in his cloud — he doesn't know how to present it. Landing page first draft approved yesterday with minor color changes. Riti is the designer, using Claude heavily. PM was about to estimate 1 week for remaining pages — CEO rejected: "Claude will do it, it's a 2-3 day job."</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">All remaining pages by Tuesday night. Add a second designer if needed (use CEO's name for authority). Submit landing page corrections today, get $1,000 design milestone released. Start home page development on Squarespace in parallel — Hasini can begin even if other pages aren't finalized; minor rework is okay. Structure all 220 content docs ourselves — push them into Notion/cloud, build the architecture. Don't make John do it. We have full clarity on what he wants.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"No, no, not 1 week. Claude will do it... You give her a short deadline. That is exactly the issue. Not 1 week. It is a 2 to 3 days job... You give all your rough content to us, how we will present it is our question."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In John Burstin's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-johnburstin" onclick="copyText('cbtn-johnburstin','ptxt-johnburstin')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-johnburstin" class="prompt-box rounded p-4 pr-24">Generate three outputs for John Burstin (Squarespace site, ~25 pages, $2,500): (a) a landing-page corrections submission message, (b) a content-architecture proposal, and (c) clarification questions to extract his vision.
+
+CEO's exact direction from May 15, 2026 meeting:
+"You give all your rough content to us, how we will present it is our question... You, I, the 220 files meaning... that is not a human's job. 225... we will do it. We will put in the effort from our side and get it done. We have the right to decide what to send, what to put on this page... For us, it is a 2-hour job... we will not give it, its structure is 220 documents."
+
+Context CEO referenced:
+- $500 released (sitemap), $1,000 design milestone active, $2,000 total outstanding
+- Squarespace site, ~25 pages
+- Client has 220+ documents of content in his cloud, all unstructured
+- Client doesn't know how to present his content — that's exactly why he hired us
+- Landing page first draft approved yesterday, minor color changes today
+- Riti is designer, using Claude heavily; second designer being added
+- Hasini on Squarespace development, can start home page in parallel
+- Tuesday night deadline for ALL remaining page designs
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages exchanged with John into this thread. Especially the sitemap-approval message and the landing page first-draft thread.
+
+What I need:
+1. A SHORT CLIENT MESSAGE that:
+   - Confirms today's landing page color changes are submitted
+   - Asks him to release the $1,000 design milestone
+   - Tells him we're handling content structuring ourselves from his 220 docs
+   - Asks him 3-5 quick clarification questions in chat (NOT a meeting — he gives detailed chat answers, that's better than calling)
+   - Sets expectation: all remaining page designs by Tuesday night
+
+2. A CONTENT ARCHITECTURE PROPOSAL for internal use:
+   - How we'll organize the 220 docs into ~25 pages
+   - Which content goes where, at a sitemap-level
+   - What questions remain unanswered (those become the chat questions for John)
+
+3. The 3-5 CHAT QUESTIONS for John — focused on his vision/priority, not his content (we already have the content):
+   - "Of the 25 pages, which 3 are most important to you personally?"
+   - "Is there content in the 220 docs you'd want to remove or de-emphasize?"
+   - etc. Keep them tight.
+
+Do NOT ask John to do the structuring — CEO explicitly said this is our job.
+Do NOT propose a meeting — chat works fine for him.
+Do NOT mention "AI" or "Claude" in the client message — he's a sophisticated client, doesn't need to know the toolchain.
+
+CEO's tone direction: capable, in-control, "we've got this." He's overwhelmed by his own content — we're the relief.
+
+Length: Client message — 6-8 sentences with questions. Architecture proposal — 1 page internal. Questions — 3-5 bullets.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== ABDUL RAIHAN ====== -->
+    <div id="detail-abdulraihan" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#10</span>
+            <h2 class="text-xl font-bold text-gray-900">Abdul Raihan</h2>
+          </div>
+          <p class="text-sm text-gray-600">SEO QA + launch · PM: unspecified</p>
+        </div>
+        <span class="badge-active text-white text-xs font-bold px-3 py-1 rounded">ACTIVE — PUSH</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $3,400</div>
+        <div class="payment-tag tag-paid"><span class="tag-label">Paid</span> $1,500</div>
+        <div class="payment-tag tag-outstanding"><span class="tag-label">Outstanding</span> $1,900</div>
+        <div class="payment-tag tag-active"><span class="tag-label">Active MS</span> $900</div>
+        <div class="payment-tag tag-pending"><span class="tag-label">SEO QA + launch</span> pending</div>
+        <div class="payment-tag tag-lost" style="background:#EA580C; border-color:#EA580C;"><span class="tag-label">Stalled</span> SINCE MAY 2 · 4 GENERIC FU</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">$3,400 contract. $1,500 paid, $1,900 remaining, $900 active. Final milestone is SEO QA + launch. Services page content was sent. On May 2 the client said they wanted a meeting about cosmetic changes to the content. Since then, four follow-up messages have gone out — all generic ("just wanted to reach out again" type). No cohesive thread. This is the case the CEO explicitly used to teach the "use the client's Claude project thread, not personal accounts" rule.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Stop sending generic follow-ups. Draft the next message from inside Abdul's specific Claude project thread, referencing the May 2 message about cosmetic content changes. Offer either: (a) a quick meeting this week to walk through changes live, or (b) a written list of his changes that we'll execute within 48 hours. Give him a clear choice, not another vague check-in.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"The follow-up messages shouldn't be generic like 'I wanted to reach out again.' They need to have context. They should be generated from the Claude thread to maintain cohesiveness."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Abdul's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-abdulraihan" onclick="copyText('cbtn-abdulraihan','ptxt-abdulraihan')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-abdulraihan" class="prompt-box rounded p-4 pr-24">Generate a cohesive context-aware follow-up for Abdul Raihan (SEO QA + launch, $3,400).
+
+CEO's exact direction from May 15, 2026 meeting:
+"The follow-up messages shouldn't be generic like 'I wanted to reach out again.' They need to have context. They should be generated from the Claude thread to maintain cohesiveness. If you use a personal Claude account instead of the project's specific Claude thread, the context is lost, and the message won't flow naturally from the previous interactions. It's crucial to use the specific thread to ensure the follow-up makes sense within the context of the conversation."
+
+Context CEO referenced:
+- $1,500 paid of $3,400; $900 active milestone; $1,900 outstanding
+- Final milestone: SEO QA + launch
+- Services page content was delivered
+- May 2 — client requested a meeting about cosmetic content changes
+- FOUR generic follow-ups sent since May 2 — none referenced his specific request
+- This is exactly the case CEO used to teach the "use the Claude project thread" rule
+
+BEFORE DRAFTING — cohesive follow-up rule (MANDATORY):
+Paste the last 5 messages exchanged with Abdul into this thread, including his May 2 "want to meet about cosmetic changes" message. The new draft MUST reference his specific words and intent. Do NOT generate a generic check-in.
+
+What I need:
+A message that:
+1. Opens by referencing his May 2 message specifically — "I know you mentioned wanting to walk through some cosmetic changes to the services content"
+2. Acknowledges the time gap honestly without grovelling
+3. Offers him a clear binary choice:
+   - Option A: 30-minute meeting this week (suggest 2 specific time slots in his timezone)
+   - Option B: Send his change notes in writing, we'll turn them around in 48 hours
+4. Closes by mentioning we're ready to move into SEO QA + launch once this is settled
+5. Do NOT say "just following up" or "hope all is well" or any filler
+6. Do NOT make the previous 4 follow-ups his problem — own it implicitly by being specific now
+
+CEO's tone direction: professional, accountable, specific. The cure for four bad follow-ups is one very good follow-up. Make it count.
+
+Length: 5-6 sentences. Include the two time options.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== KEVIN SMITH ====== -->
+    <div id="detail-kevinsmith" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#11</span>
+            <h2 class="text-xl font-bold text-gray-900">Kevin Smith</h2>
+          </div>
+          <p class="text-sm text-gray-600">Political client website · PM: unspecified</p>
+        </div>
+        <span class="badge-active text-white text-xs font-bold px-3 py-1 rounded">ACTIVE — PUSH</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $2,500</div>
+        <div class="payment-tag tag-paid"><span class="tag-label">Paid</span> $1,100</div>
+        <div class="payment-tag tag-outstanding"><span class="tag-label">Outstanding</span> $1,400</div>
+        <div class="payment-tag tag-active"><span class="tag-label">Dev MS active</span> $1,200</div>
+        <div class="payment-tag tag-pending"><span class="tag-label">Launch MS</span> $200</div>
+        <div class="payment-tag tag-lost" style="background:#1F2937; border-color:#1F2937;"><span class="tag-label">⚠</span> POLITICAL · DOMINANT CLIENT</div>
+        <div class="payment-tag tag-lost" style="background:#EA580C; border-color:#EA580C;"><span class="tag-label">Scope risk</span> ANIMATION/HOVER WAS IN JOB POST</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">$2,500 contract. $1,100 paid, $1,200 dev milestone active, $200 launch milestone pending. Development is complete. Minor changes came today (text removal, PDF addition, one animation) — done in testing today, ready to send. The client is framing missing scope (animation, hover effects) as an oversight — animation and hover effects were in the original job post and never built. He's a political client and tends to dominate conversations.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Send today's changes tomorrow. Request release of $1,200 dev milestone. Activate launch milestone. IN PARALLEL, ask for migration credentials (hosting access) NOW — don't wait for the last milestone, or he'll take 5 days to give them. Frame: "while you review this, please send the hosting details so I can set up the launch in parallel."</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"You ask for it right now, telling him to review this and release it. Meanwhile, you tell him to quickly do that other thing for me, and until then I will start doing the setup for the launch, okay."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Kevin's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-kevinsmith" onclick="copyText('cbtn-kevinsmith','ptxt-kevinsmith')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-kevinsmith" class="prompt-box rounded p-4 pr-24">Generate a delivery message + parallel-credentials request for Kevin Smith (political client website, $2,500).
+
+CEO's exact direction from May 15, 2026 meeting:
+"You ask for it right now, telling him to review this and release it. Meanwhile, you tell him to quickly do that other thing for me, and until then I will start doing the setup for the launch, okay."
+
+Context CEO referenced:
+- $1,100 paid of $2,500; $1,200 dev milestone active; $200 launch pending
+- Development complete; today's minor changes (text, PDF, one animation) done in testing
+- Client framed animation + hover effects as oversight — they were in the original job post but never built
+- Client is political — tends to dominate
+- Need migration/hosting credentials BEFORE last milestone or he'll delay 5 days
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages exchanged with Kevin into this thread.
+
+What I need:
+A two-part message:
+1. PART 1 — Delivery + release ask: "Here's the build with today's revisions (text removal, PDF, animation). Please review and release the $1,200 development milestone."
+2. PART 2 — Parallel ask: "While you're reviewing, could you send the hosting credentials? That way I can start the migration setup in parallel and we can go live as soon as you give the green light."
+3. Do NOT mention the animation/hover effects scope dispute — that conversation is done, animation was added today, move on
+4. Do NOT apologize for anything — the changes were minor and turned around in a day
+5. Do NOT promise launch dates — just "as soon as you give the green light"
+
+CEO's tone direction: confident, parallel-tracker. He's a dominant client — match his energy, don't shrink. Show competence, not deference.
+
+Length: 5-6 sentences total. Could be one message with two paragraphs.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== TRISTANE & YVAN ====== -->
+    <div id="detail-tristaneyvan" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#12</span>
+            <h2 class="text-xl font-bold text-gray-900">Tristane & Yvan (Natalie's project)</h2>
+          </div>
+          <p class="text-sm text-gray-600">PM: unspecified (Sahil + Manthan on dev)</p>
+        </div>
+        <span class="badge-active text-white text-xs font-bold px-3 py-1 rounded">ACTIVE — PUSH</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $4,600</div>
+        <div class="payment-tag tag-paid"><span class="tag-label">Released</span> $1,800</div>
+        <div class="payment-tag tag-outstanding"><span class="tag-label">Outstanding</span> $2,800</div>
+        <div class="payment-tag tag-active"><span class="tag-label">In fund</span> $2,200</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">FU cadence</span> EVERY OTHER DAY</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">$4,600 total. $1,800 released, $2,800 remaining, $2,200 in the fund. Sahil + Manthan spent significant time today adding the new extra panel for the text container. Sent to client today — he'll check over the weekend. There were earlier delays which slowed the project's perceived momentum. CEO observed the client "looks happy despite the stress."</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Alternate-day follow-ups starting June 12. Keep momentum visible. The big text-container update is the unblock — push hard for feedback on that, get next milestone activated.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"This was sent today, so he will check it over the weekend. We need daily follow-ups on this... Follow up every alternate day starting from June 12th. We need to get these changes done quickly."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Tristane & Yvan's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-tristaneyvan" onclick="copyText('cbtn-tristaneyvan','ptxt-tristaneyvan')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-tristaneyvan" class="prompt-box rounded p-4 pr-24">Generate a weekend-review handoff message + an alternate-day follow-up sequence for Tristane & Yvan (Natalie's project, $4,600).
+
+CEO's exact direction from May 15, 2026 meeting:
+"This was sent today, so he will check it over the weekend. We need daily follow-ups on this... Follow up every alternate day starting from June 12th. We need to get these changes done quickly."
+
+Context CEO referenced:
+- $1,800 released of $4,600; $2,200 in fund; $2,800 outstanding
+- Sahil + Manthan added the new extra panel for the text container today — big update
+- Client will review over the weekend
+- Earlier delays slowed momentum but client is happy with the latest build
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages exchanged with this client into this thread.
+
+What I need:
+1. A WEEKEND HANDOFF MESSAGE (send today/tomorrow):
+   - Tells them the text-container panel update is live, links to the build
+   - Asks for review over the weekend
+   - Sets clear expectations on next steps after their feedback
+   
+2. A SEQUENCE OF 4 ALTERNATE-DAY FOLLOW-UP DRAFTS starting June 12:
+   - June 12: "Following up on the text-container review — any feedback so far?"
+   - June 14: Context-specific check-in (reference what they were last looking at)
+   - June 16: Slightly firmer — offers a quick call to unblock
+   - June 18: Decision-point — propose moving to next milestone whether or not feedback is in
+   - Each one different, cohesive, builds on the prior
+
+3. Do NOT use any generic "just following up" filler
+4. Do NOT apologize for the earlier delays — focus forward
+
+CEO's tone direction: steady momentum, friendly but with cadence. The CEO noted the client "looks happy despite stress" — we're keeping that happiness with consistent presence, not silence.
+
+Length: Handoff — 4-5 sentences. Each follow-up — 2-3 sentences max.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== BRANDON BEAR ====== -->
+    <div id="detail-brandonbear" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#13</span>
+            <h2 class="text-xl font-bold text-gray-900">Brandon Bear</h2>
+          </div>
+          <p class="text-sm text-gray-600">Hourly project (50-hr block + extras) · PM: Mayur Bhai</p>
+        </div>
+        <span class="badge-active text-white text-xs font-bold px-3 py-1 rounded">ACTIVE — PUSH</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Type</span> HOURLY</div>
+        <div class="payment-tag tag-released" style="background:#D1FAE5; color:#065F46; border-color:#6EE7B7;"><span class="tag-label">Mood</span> "NEVER EXPECTED THIS GOOD"</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">MVP launch</span> MONDAY</div>
+        <div class="payment-tag tag-active"><span class="tag-label">Phase 2</span> AFTER MVP</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Hourly project. Initial 50-hour block exceeded — additional hours already given. Project scope was very large. All discussed work complete by Saturday. Client wants MVP launch next-to-next week (per PM). Client is happy — said "I had never expected that the work would turn out to be this good" in last week's meeting. There's a question about hour tracking — Brandon mentioned his system isn't capturing logged hours; he asked for a document so he can cross-check his bank.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">CEO compressed the PM's "next-to-next week" estimate to Monday. MVP launches Monday. Client tests with his users. Phase 2 starts after that based on what's missing. Provide the hours document Brandon asked for — that's a billing transparency request, give it immediately.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"By then they might have gotten frustrated... No sir, the client is happy on this end... I will just give it next week... Monday? Okay, Monday you release the MVP, then the next phases."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Brandon's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-brandonbear" onclick="copyText('cbtn-brandonbear','ptxt-brandonbear')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-brandonbear" class="prompt-box rounded p-4 pr-24">Generate an MVP-launch announcement + hours-tracking document + Phase 2 conversation opener for Brandon Bear (hourly, MVP launch Monday).
+
+CEO's exact direction from May 15, 2026 meeting:
+"Monday? Okay, Monday you release the MVP, then the next phases. Then he will discuss what he wants next. The MVP will be launched on Monday, then he will have all his users test it. Then whatever he is missing, he will tell us that now you add it this way, I feel this thing is missing."
+
+Context CEO referenced:
+- Hourly project, 50-hour block + extras already added
+- Client last week: "I had never expected that the work would turn out to be this good"
+- Brandon flagged hours-tracking discrepancy — his system isn't showing all logged hours, he wants a document to cross-check
+- All scoped work finishes Saturday
+- MVP launch: Monday (compressed from PM's "next-to-next week")
+- Phase 2 conversation comes AFTER his users test
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages exchanged with Brandon, especially his hours-tracking question and the meeting recap.
+
+What I need:
+1. AN HOURS-TRACKING DOCUMENT — a clean breakdown of hours logged on Upwork over the project (by week, with brief task descriptions). This addresses his bank-cross-check concern directly. He asked for this — deliver it without him asking again.
+
+2. AN MVP-LAUNCH MESSAGE for Monday:
+   - Confirms MVP is launching Monday
+   - Tells him to gather his test users (he mentioned having them ready)
+   - Sets clear expectation: 1-2 weeks of user testing, then we sit down for Phase 2 scoping
+   - Acknowledges his prior compliment without being sycophantic about it
+
+3. A PHASE 2 CONVERSATION OPENER (to send after MVP feedback comes in, ~1 week post-launch):
+   - "Now that your users have had a chance with it, what feels missing?"
+   - Frames it as discovery, not selling
+   - Don't price Phase 2 yet — let him describe needs first
+
+Do NOT promise anything about Phase 2 timeline before he describes what he wants.
+Do NOT downplay the hours-tracking concern — he raised it, treat it seriously.
+
+CEO's tone direction: collaborative, capable, builder. This is a happy hourly client — keep him happy by being transparent on hours and decisive on delivery.
+
+Length: Hours doc — 1 page tabular. MVP message — 4-5 sentences. Phase 2 opener — 3-4 sentences.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== RAMNIT ====== -->
+    <div id="detail-ramnit" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#14</span>
+            <h2 class="text-xl font-bold text-gray-900">Ramnit (via Sonia)</h2>
+          </div>
+          <p class="text-sm text-gray-600">Hourly — returning old client · PM: Sonia (Yuvraj on meetings)</p>
+        </div>
+        <span class="badge-active text-white text-xs font-bold px-3 py-1 rounded">ACTIVE — PUSH</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Type</span> HOURLY</div>
+        <div class="payment-tag tag-lost" style="background:#1F2937; border-color:#1F2937;"><span class="tag-label">⚠</span> 2 PROJECTS IN 1 CHAT THREAD</div>
+        <div class="payment-tag tag-lost" style="background:#EA580C; border-color:#EA580C;"><span class="tag-label">Past issue</span> CHAT-FEED MISTAKE</div>
+        <div class="payment-tag tag-active"><span class="tag-label">Scope</span> 68 PAGES ADDED, MORE COMING</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Old client returning. Hourly project. First project (in same chat thread) completed successfully. New scope: add themes, update products, add products. Recently added 68 pages after initially adding 58 pages — they're checking and will add more. A previous chat-feed mistake (wrong chat thread used, caused a meeting transcript to fail) has dropped happiness score. Meeting scheduled today to check feedback and proceed to development. Yuvraj conducts meetings.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">CEO's emphasis: be very careful with the chat feed. Two projects in one thread means any mistake there determines next steps. Yuvraj takes today's meeting. Theme + product updates happen this week.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"There is no major issue, but they are throwing all the chats in there. There were two projects in one single chat log, and the first project was successfully completed... You need to be very careful with the chat feed. Since everything is happening in the chat feed, any mistakes there will determine our next steps."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Ramnit's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-ramnit" onclick="copyText('cbtn-ramnit','ptxt-ramnit')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-ramnit" class="prompt-box rounded p-4 pr-24">Generate a meeting-prep document + meeting-recap template for Ramnit / Sonia (hourly, returning client, theme + product update scope).
+
+CEO's exact direction from May 15, 2026 meeting:
+"There is no major issue, but they are throwing all the chats in there. There were two projects in one single chat log, and the first project was successfully completed. Now the new project that has come in only requires adding themes and updating products. You need to be very careful with the chat feed. Since everything is happening in the chat feed, any mistakes there will determine our next steps."
+
+Context CEO referenced:
+- Old client returning, hourly project
+- First project (same chat thread) completed successfully
+- New scope: theme change + add products + update products
+- Recently added 68 pages on top of initial 58 pages, more coming
+- Previous chat-feed mistake caused meeting transcript to fail — that's why happiness score dropped
+- Yuvraj conducts the meetings
+- Meeting scheduled today
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the FULL chat thread with Ramnit into this Claude project — including BOTH the old completed project's messages AND the new scope. The reason: two projects share one thread, and the team has made mistakes parsing them. Claude should explicitly note which message belongs to which project as it analyzes.
+
+What I need:
+1. MEETING PREP for Yuvraj today:
+   - 5-7 specific questions to ask about the new theme + product updates scope
+   - Clear separator: "These items belong to the NEW project. Items X, Y, Z were closed under the OLD project."
+   - Confirm whether the additional pages beyond the initial 58 are billable hours or out-of-scope
+
+2. A MEETING-RECAP TEMPLATE Yuvraj fills in after the meeting:
+   - Structured to keep the new project distinctly separated from the old one in the chat thread going forward
+   - Forces a "Project: NEW SCOPE" header on every future message
+
+3. Do NOT let any of this conflate the old project's status. Active scope = new project only.
+4. Do NOT promise specific hours estimates without seeing the page list
+
+CEO's tone direction: careful, methodical. This is the case where chat-feed sloppiness already hurt us once. Don't repeat it.
+
+Length: Meeting prep — 1 page. Recap template — 1 page. Both internal-facing, Yuvraj uses them.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== CAROLYN KIM ====== -->
+    <div id="detail-carolynkim" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#15</span>
+            <h2 class="text-xl font-bold text-gray-900">Carolyn Kim (Wordford 00)</h2>
+          </div>
+          <p class="text-sm text-gray-600">Squarespace, ~4 pages · PM: unspecified</p>
+        </div>
+        <span class="badge-active text-white text-xs font-bold px-3 py-1 rounded">ACTIVE — PUSH</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $1,400</div>
+        <div class="payment-tag tag-paid"><span class="tag-label">Paid</span> $600</div>
+        <div class="payment-tag tag-outstanding"><span class="tag-label">Outstanding</span> $800</div>
+        <div class="payment-tag tag-lost" style="background:#EA580C; border-color:#EA580C;"><span class="tag-label">Blocker</span> "ABOUT US" CONTENT REJECTED</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">CEO's rule</span> USE DEFAULTS, START DEV</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">$1,400 contract. $600 paid. ~4 pages, mostly done. "About Us" content was sent — client didn't like it (said AI-generated content felt too generic, "I won't pay $X for this content"). Now stuck. Eight pages remaining in some form. The pattern that's eating us: content is the bottleneck. Designer can't finish, milestone can't release.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Apply the "use defaults, start development" rule. Put default content into "About Us" — get the design released. Image/text changes happen in development, not design. In parallel, generate strategically-relevant content (not generic AI content) and propose it to her. Don't wait for her to write it. Build the content agent for this kind of case longer-term.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"Right now, just put the default design... If we have put 'Our Story' and we have put 5 lines, and they want 15 lines, then the whole layout changes then... Right now, if the design is set, there is no break with the developer, show it by developing it directly."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Carolyn's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-carolynkim" onclick="copyText('cbtn-carolynkim','ptxt-carolynkim')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-carolynkim" class="prompt-box rounded p-4 pr-24">Generate a strategic "About Us" content proposal + design-release request for Carolyn Kim (Wordford 00, Squarespace, $1,400).
+
+CEO's exact direction from May 15, 2026 meeting:
+"Right now, just put the default design... The 'About Us' content is pending. Send it today. The 'About Us' was already sent, they didn't like it, so we haven't sent it now... It has to be made very relevant. If it's not relevant, then just write it down to put the default one... Relevant means strategically relevant... UX point."
+
+Context CEO referenced:
+- $600 paid of $1,400; $800 outstanding
+- About Us content rejected — felt AI-generated and generic
+- 8 pages remaining
+- Pattern across multiple clients: designer eats 70% of project time waiting for content
+- Rule: put defaults, get design approved, do image/text changes in development
+- Client said: "I won't give this many dollars for this content"
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages exchanged with Carolyn, especially her rejection of the previous "About Us" content. Read what she didn't like, generate something different.
+
+What I need:
+1. A STRATEGICALLY-RELEVANT "ABOUT US" DRAFT — not generic AI content. Reference:
+   - Her business specifically (look up from past messages what her business does)
+   - Her values / why she started this
+   - Three concrete things her customers should know
+   - Length: 80-150 words, conversational tone
+   - This is NOT AI-flavored prose — it's pointed, specific, has a perspective
+
+2. A FALLBACK PLAN if she rejects this too:
+   - Default placeholder text goes in the design
+   - Design milestone gets released
+   - Final content gets updated directly in development as she provides it
+
+3. A CLIENT MESSAGE:
+   - Offers her the new "About Us" draft
+   - States clearly: "If you want to revise this, please send your edits — I'll execute them in development directly so we don't delay the design release."
+   - Asks for design milestone release once she signs off
+
+Do NOT use phrases that sound like ChatGPT defaults ("In today's competitive landscape...", "We're passionate about...", "Our journey began...").
+Do NOT apologize for the first content attempt — quietly improve.
+
+CEO's tone direction: strategic, specific. The first attempt failed because it was generic. The cure is specificity, not more generic empathy.
+
+Length: About Us draft — 80-150 words. Client message — 4-5 sentences. Fallback plan — internal note, 3 bullets.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== ARMAN ====== -->
+    <div id="detail-arman" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#16</span>
+            <h2 class="text-xl font-bold text-gray-900">Arman</h2>
+          </div>
+          <p class="text-sm text-gray-600">Project type: not stated · PM: unspecified</p>
+        </div>
+        <span class="badge-active text-white text-xs font-bold px-3 py-1 rounded">ACTIVE — PUSH</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Amount</span> not stated in meeting</div>
+        <div class="payment-tag tag-lost" style="background:#EA580C; border-color:#EA580C;"><span class="tag-label">Edits</span> MANY REMAINING</div>
+        <div class="payment-tag tag-lost" style="background:#1F2937; border-color:#1F2937;"><span class="tag-label">Won't close</span> THIS WEEK</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Many edits remaining. PM sent a strict prompt to Claude asking whether to end now — answer came back: if ended now, client won't be happy. There are still feedback items and edits pending. Two options on the table: (a) end now and accept the unhappiness, or (b) finish the edits.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Finish the edits. Won't close this week. The CEO didn't explicitly choose between the two options but the meeting tilted toward finishing edits (the cost of unhappiness here outweighs the cost of one more week of work).</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"Arman's project won't be finished this week. There are many edits. I sent a message with a strict prompt, and the response was that if we end it now, the client won't be happy. There are still feedback and edits remaining. You have two options: either end it now (which they won't like) or finish the edits."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Arman's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-arman" onclick="copyText('cbtn-arman','ptxt-arman')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-arman" class="prompt-box rounded p-4 pr-24">Generate an edit-scoping document + client acknowledgement message for Arman (project type not stated in meeting).
+
+CEO's exact direction from May 15, 2026 meeting:
+"Arman's project won't be finished this week. There are many edits. I sent a message with a strict prompt, and the response was that if we end it now, the client won't be happy. There are still feedback and edits remaining. You have two options: either end it now (which they won't like) or finish the edits."
+
+Context CEO referenced:
+- Many edits remaining
+- Earlier "strict prompt" test confirmed: ending now = unhappy client
+- Two options surfaced — end now (bad review risk) OR finish edits (one more week)
+- Meeting tilted toward finishing edits
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 5 messages exchanged with Arman, plus a comprehensive list of every outstanding edit. The team needs ONE consolidated view of what "many edits" actually means.
+
+What I need:
+1. A CONSOLIDATED EDIT LIST (internal):
+   - Every outstanding edit Arman has asked for
+   - Grouped by category (design, copy, functionality, content)
+   - Marked: must-do for happy-close vs nice-to-have
+   - Estimated effort per category
+
+2. A CLIENT ACKNOWLEDGEMENT MESSAGE:
+   - Lists every outstanding edit back to him (proves we heard him)
+   - Commits to a specific end-of-next-week delivery date
+   - Asks him to confirm the list is complete — "anything else you want me to fix while I have everything open?"
+   - Sets the expectation that this is the final edit pass before closure
+
+3. Do NOT promise a close date earlier than next week — CEO was explicit
+4. Do NOT mention "ending the project" yet — once edits are done, then we'll have the closure conversation
+
+CEO's tone direction: patient, accountable, professional. He has many edits because either we missed things or scope drifted — owning the list back to him resets trust.
+
+Length: Edit list — 1-2 pages internal. Acknowledgement message — 6-8 sentences with bulleted edit list.
+
+Note: PM also needs the amount and project type — fill those in from the project's history before sending.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== DUSTYS NY ====== -->
+    <div id="detail-dustysny" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#17</span>
+            <h2 class="text-xl font-bold text-gray-900">Dustys NY</h2>
+          </div>
+          <p class="text-sm text-gray-600">Development + go-live · PM: unspecified</p>
+        </div>
+        <span class="badge-submit text-white text-xs font-bold px-3 py-1 rounded">SUBMITTED — WAIT</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $900</div>
+        <div class="payment-tag tag-paid"><span class="tag-label">Paid</span> $405</div>
+        <div class="payment-tag tag-outstanding"><span class="tag-label">Outstanding</span> $495</div>
+        <div class="payment-tag tag-active"><span class="tag-label">Dev MS</span> $315</div>
+        <div class="payment-tag tag-active"><span class="tag-label">Live MS</span> $180</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">Action</span> SUBMIT BOTH TODAY</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">$900 contract, $405 paid, $495 remaining ($315 dev + $180 live). Website developed, client has another client of his own — pushed us with multiple follow-ups, then said "everything fine, make it live." Credentials handed over for one milestone. Two outstanding milestones — dev and live.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Submit both today. He'll release both. Close in 2 days.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"315 is active for development and the last... yes, so submit it today. And the 180 one is for live. Yes, so submit it today. It will happen today only... so this should be finished in two days, it will be finished."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Dustys NY's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-dustysny" onclick="copyText('cbtn-dustysny','ptxt-dustysny')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-dustysny" class="prompt-box rounded p-4 pr-24">Generate a dual-milestone submission message + close-out request for Dustys NY ($900 project, dev + live milestones pending).
+
+CEO's exact direction from May 15, 2026 meeting:
+"Submit it today. And the 180 one is for live. Yes, so submit it today... so this should be finished in two days, it will be finished."
+
+Context CEO referenced:
+- $405 paid of $900; $315 dev active + $180 live active
+- Site is developed, client said "everything fine, make it live"
+- Client has been pushing for go-live himself (he has his own client downstream)
+- Close target: 2 days
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages with Dustys NY into this thread, especially the "everything fine, make it live" message.
+
+What I need:
+A single message that:
+1. Confirms the site is live (assuming launch happens before this message ships — verify)
+2. Notes both milestones are submitted: $315 dev + $180 live
+3. Asks him to release both
+4. Offers a 5-star happy-ending framing: "It's been great working with you and your client — if you've been happy with how this came together, a review would mean a lot."
+5. Do NOT split into two messages — one clean submission notification is enough
+6. Do NOT bury the launch confirmation — he's been waiting for it
+
+CEO's tone direction: clean, efficient, celebratory. This is a fast happy close.
+
+Length: 4-5 sentences.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== MANAV FIVERR ====== -->
+    <div id="detail-manavfiverr" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#18</span>
+            <h2 class="text-xl font-bold text-gray-900">Manav (Fiverr Project)</h2>
+          </div>
+          <p class="text-sm text-gray-600">Multi-page Fiverr build · PM: unspecified</p>
+        </div>
+        <span class="badge-submit text-white text-xs font-bold px-3 py-1 rounded">SUBMITTED — WAIT</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $2,400</div>
+        <div class="payment-tag tag-released"><span class="tag-label">Released</span> $0</div>
+        <div class="payment-tag tag-outstanding"><span class="tag-label">Outstanding</span> $2,400</div>
+        <div class="payment-tag tag-pending"><span class="tag-label">Phase</span> 2 WEEKS IN, EARLY</div>
+        <div class="payment-tag tag-active"><span class="tag-label">Cadence</span> SENDING PAGES DAILY</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">$2,400 total, nothing released yet, 2 weeks into the project. For our internal classification, 2 weeks counts as "new." Home page done, other pages in progress. Client isn't very active but we're sending pages daily — momentum is fine on our end. CEO didn't probe deeply; project is too young to be a concern but should be watched.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Continue daily page delivery. CEO wants to know the full story next time. PM should prepare a complete amount/milestone/timeline breakdown for the next portfolio review.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"Let's talk about this one. The client is fine, but wait—tell me the amount. Don't just say the client is fine; tell me the amount... These are Fiverr projects. First, there was the home page, and now we are working on the others. You can explain the full amount and details to me later."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Manav's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-manavfiverr" onclick="copyText('cbtn-manavfiverr','ptxt-manavfiverr')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-manavfiverr" class="prompt-box rounded p-4 pr-24">Generate a first-milestone activation request + project breakdown for internal review for Manav's Fiverr project ($2,400, 2 weeks in, $0 released).
+
+CEO's exact direction from May 15, 2026 meeting:
+"Let's talk about this one. The client is fine, but wait—tell me the amount. Don't just say the client is fine; tell me the amount... You can explain the full amount and details to me later."
+
+Context CEO referenced:
+- $2,400 total, nothing released yet
+- 2 weeks into the project ("new" by our internal definition)
+- Home page done, other pages in progress
+- Client isn't very active but daily page delivery is happening
+- CEO wants full milestone/timeline breakdown for next review
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages with this client into this thread, plus the original job post.
+
+What I need:
+1. A MILESTONE-ACTIVATION ASK to the client:
+   - Notes home page is delivered and other pages are progressing
+   - Asks the client to activate/release the first milestone (home page completion)
+   - Sets clear expectation on next 2-3 pages and their timeline
+
+2. AN INTERNAL PROJECT BREAKDOWN for the next portfolio review:
+   - Full amount, milestone structure, dates
+   - Pages delivered vs pending
+   - Client activity pattern
+   - Risk flags (if any)
+
+Do NOT mention CEO's review internally to the client.
+Do NOT promise full launch date until we have client engagement on the first milestone release.
+
+CEO's tone direction: businesslike, momentum-driven. The CEO didn't dig deep here because it's young — but he expects the PM to know the numbers cold. Don't get caught flat-footed at the next review.
+
+Length: Client message — 4-5 sentences. Internal breakdown — 1 page structured.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== SLIM FAST ====== -->
+    <div id="detail-slimfast" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#19</span>
+            <h2 class="text-xl font-bold text-gray-900">Slim Fast / Love The Design</h2>
+          </div>
+          <p class="text-sm text-gray-600">Two mini-projects · PM: unspecified</p>
+        </div>
+        <span class="badge-submit text-white text-xs font-bold px-3 py-1 rounded">SUBMITTED — WAIT</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-total"><span class="tag-label">Contract</span> $1,400 × 2</div>
+        <div class="payment-tag tag-paid"><span class="tag-label">First MS</span> RELEASED</div>
+        <div class="payment-tag tag-active"><span class="tag-label">Next MS</span> $600 (awaiting feedback)</div>
+        <div class="payment-tag tag-released" style="background:#D1FAE5; color:#065F46; border-color:#6EE7B7;"><span class="tag-label">Mood</span> "LOVES THE DESIGN"</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">FU</span> DAILY</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Two mini-projects of $1,400 each. First milestone released on one. Client said he "loves the design" and approved it. Awaiting feedback on the next phase to activate the $600 milestone. Daily follow-ups are happening.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Continue daily follow-ups. Get feedback on the next phase. Activate $600 milestone. Standard active project, no special intervention needed.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"He has already given the milestone for one. He mentioned that he loves the design and has approved it. Once he gives feedback on the next part, the 600 milestone will be activated. I am doing daily follow-ups on this."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Slim Fast's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-slimfast" onclick="copyText('cbtn-slimfast','ptxt-slimfast')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-slimfast" class="prompt-box rounded p-4 pr-24">Generate a feedback-prompting follow-up sequence for Slim Fast / Love The Design (two $1,400 mini-projects, first MS released, awaiting feedback for $600 activation).
+
+CEO's exact direction from May 15, 2026 meeting:
+"He has already given the milestone for one. He mentioned that he loves the design and has approved it. Once he gives feedback on the next part, the 600 milestone will be activated. I am doing daily follow-ups on this."
+
+Context CEO referenced:
+- Two mini-projects, $1,400 each
+- First milestone released
+- Client said "loves the design," design approved
+- Awaiting feedback on next phase to activate $600 milestone
+- Daily follow-ups already underway
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 3-5 follow-up messages already sent + the "loves the design" message into this thread. The next follow-up must NOT feel like the prior ones.
+
+What I need:
+A short SEQUENCE OF 3 ESCALATING FOLLOW-UPS (one per day for the next 3 days), each different:
+1. Day 1: Direct, friendly — "Following up on Phase 2 — any feedback yet?"
+2. Day 2: Adds value — share something specific (a question, a small option/variant, a screenshot) that gives him a reason to engage
+3. Day 3: Decision point — "If you're aligned with the direction, can we activate the next milestone and start building? Or if you'd like to revise direction first, happy to do a quick call."
+
+Do NOT send the same "checking in" message three days in a row.
+Do NOT push for the review yet — first project hasn't fully closed.
+
+CEO's tone direction: warm and persistent. He already loves the design — keep him engaged without becoming background noise.
+
+Length: Each follow-up — 2-3 sentences.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== KEEP EMPOWERING ====== -->
+    <div id="detail-keepempowering" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#20</span>
+            <h2 class="text-xl font-bold text-gray-900">Keep Empowering</h2>
+          </div>
+          <p class="text-sm text-gray-600">Two completed projects · PM: unspecified</p>
+        </div>
+        <span class="badge-done text-white text-xs font-bold px-3 py-1 rounded">ALREADY ENDED</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-paid"><span class="tag-label">Both MS</span> RELEASED</div>
+        <div class="payment-tag tag-released" style="background:#D1FAE5; color:#065F46; border-color:#6EE7B7;"><span class="tag-label">Past reviews</span> 5⭐</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">Client</span> ASKED TO END TODAY</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Two projects. Previous projects ended with 5-star reviews. Today the client released the second milestone and asked to end the current project. Tracker status should be updated to closed/activated.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Close the contract. Send a warm thank-you with a soft review request. Update the project tracker.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"There are two projects here as well. Everything was released with five stars on the previous ones. For 'Keep Empowering,' there were two milestones, and he released the second one today. He has asked to end the project."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Keep Empowering's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-keepempowering" onclick="copyText('cbtn-keepempowering','ptxt-keepempowering')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-keepempowering" class="prompt-box rounded p-4 pr-24">Generate a warm closing message + soft review request for Keep Empowering (two projects, both milestones released, client asked to end today, prior projects got 5 stars).
+
+CEO's exact direction from May 15, 2026 meeting:
+"There are two projects here as well. Everything was released with five stars on the previous ones. For 'Keep Empowering,' there were two milestones, and he released the second one today. He has asked to end the project."
+
+Context CEO referenced:
+- Both milestones released today
+- Prior projects with this client: 5-star reviews
+- Client requested project end today
+- This is a repeat-positive-review client — highest review-likelihood category
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste the last 1-3 messages exchanged with this client into this thread.
+
+What I need:
+A single closing message that:
+1. Confirms we've received the release and are closing the contract as requested
+2. Thanks them warmly — references something specific about this project (not generic "great working with you")
+3. Asks for a review with a phrase like "If this experience was useful, a quick review on Upwork would be incredibly helpful for our team. Whatever you write reflects honestly is what we'd want."
+4. Leaves the door open for future work without being pushy
+5. Do NOT explicitly request "5 stars" — Upwork policy
+6. Do NOT make it sound like the relationship is ending — repeat clients like this come back
+
+CEO's tone direction: genuinely warm, no transactional energy. This client has given us multiple wins — match that energy.
+
+Length: 4-6 sentences.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== ROMAN ====== -->
+    <div id="detail-roman" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#21</span>
+            <h2 class="text-xl font-bold text-gray-900">Roman</h2>
+          </div>
+          <p class="text-sm text-gray-600">PM: unspecified · Closed yesterday</p>
+        </div>
+        <span class="badge-done text-white text-xs font-bold px-3 py-1 rounded">ALREADY ENDED</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">Status</span> CLOSED YESTERDAY</div>
+        <div class="payment-tag tag-paid"><span class="tag-label">No</span> ACTION NEEDED</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Project closed yesterday. No further action discussed in the meeting.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"Roman's project ended yesterday."</div>
+
+      <div class="bg-gray-100 border border-gray-300 rounded p-4 text-center text-sm text-gray-600 mt-4">
+        ✓ No action needed. Contract is closed.
+      </div>
+    </div>
+
+    <!-- ====== WILLIAM ====== -->
+    <div id="detail-william" class="client-detail">
+      <div class="flex items-start justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-bold text-gray-400">#22</span>
+            <h2 class="text-xl font-bold text-gray-900">William</h2>
+          </div>
+          <p class="text-sm text-gray-600">Bonus payment owed (work complete) · PM: unspecified</p>
+        </div>
+        <span class="badge-done text-white text-xs font-bold px-3 py-1 rounded">ALREADY ENDED</span>
+      </div>
+
+      <div class="payment-tags">
+        <div class="payment-tag tag-paid"><span class="tag-label">Project</span> COMPLETE</div>
+        <div class="payment-tag tag-pending"><span class="tag-label">Bonus owed</span> $1,100</div>
+        <div class="payment-tag tag-lost" style="background:#16A34A; border-color:#16A34A;"><span class="tag-label">Promise</span> SORT BY WEEKEND</div>
+        <div class="payment-tag tag-lost" style="background:#DC2626; border-color:#DC2626;"><span class="tag-label">CEO rule</span> BONUS, NOT NEW CONTRACT</div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+        <p class="text-sm text-gray-800 leading-relaxed">William messaged today apologizing for the delay — he was traveling. He's sorting it out now. The project is essentially finished. $1,100 is pending — to be given as a bonus, not a new contract. Bani-Zafar side also followed up.</p>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+        <p class="text-sm text-gray-800 leading-relaxed">Wait for the weekend (his commitment). $1,100 comes as bonus tip — do NOT open a new contract for it. CEO has been explicit across the meeting: don't create new contracts for residual amounts, take them as bonuses.</p>
+      </div>
+
+      <div class="ceo-quote mb-4">"I received a message from William today. He apologized for the delay; he was traveling. He is sorting it out now. The project is essentially finished, and we followed up with the Bani-Zafar side as well. 1100 is still pending. He will give it as a bonus. He said he would sort it by this weekend."</div>
+
+      <div class="mt-4">
+        <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In William's Claude Project</div>
+        <div class="relative">
+          <button id="cbtn-william" onclick="copyText('cbtn-william','ptxt-william')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+          <div id="ptxt-william" class="prompt-box rounded p-4 pr-24">Generate a warm acknowledgement + Monday gentle reminder for William ($1,100 bonus owed, said he'd sort it by weekend).
+
+CEO's exact direction from May 15, 2026 meeting:
+"He apologized for the delay; he was traveling. He is sorting it out now. The project is essentially finished... 1100 is still pending. He will give it as a bonus. He said he would sort it by this weekend."
+
+Context CEO referenced:
+- Project essentially finished
+- William traveling, apologized for delay
+- $1,100 pending — as a BONUS TIP, NOT a new contract
+- He committed to sorting it by weekend
+- Agency-wide rule (from CEO this meeting): don't create new contracts for small residuals — take them as bonuses
+
+BEFORE DRAFTING — cohesive follow-up rule:
+Paste William's most recent apology message + the last 1-3 messages exchanged into this thread.
+
+What I need:
+1. A WARM ACKNOWLEDGEMENT (send today):
+   - Thanks him for the message, says no worries on the delay
+   - Confirms we'll wait for the weekend
+   - Light tone — he's a returning, positive client, not a flight risk
+   
+2. A MONDAY GENTLE REMINDER (only to send IF nothing comes through by Monday morning):
+   - "Hi William, just a quick nudge — you mentioned sorting this by the weekend, hope your travel went smoothly. Let me know if anything's needed from my side to complete the bonus."
+
+Do NOT use the word "contract" — this is a bonus, not a new piece of work.
+Do NOT push for a review separately — let the bonus flow first.
+
+CEO's tone direction: friendly, patient, no urgency. He's good for it.
+
+Length: Each message — 3-4 sentences.</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+function selectClient(id, el) {
+  document.querySelectorAll('.client-detail').forEach(d => d.classList.remove('active'));
+  const target = document.getElementById('detail-' + id);
+  if (target) target.classList.add('active');
+  
+  document.querySelectorAll('.client-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  
+  document.querySelector('.client-detail-panel').scrollTop = 0;
+}
+
+function filterClients(status, btn) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  
+  document.querySelectorAll('.client-tab').forEach(tab => {
+    if (status === 'all') {
+      tab.style.display = '';
+    } else {
+      tab.style.display = tab.dataset.status === status ? '' : 'none';
+    }
+  });
+}
+
+function toggleLearningOverlay() {
+  const overlay = document.getElementById('learn-overlay');
+  const btn = document.getElementById('learn-btn');
+  
+  if (overlay.classList.contains('open')) {
+    overlay.classList.remove('open');
+    btn.classList.remove('active');
+    document.body.style.overflow = '';
+  } else {
+    overlay.classList.add('open');
+    btn.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    overlay.scrollTop = 0;
+  }
+}
+
+function copyText(btnId, textId) {
+  const text = document.getElementById(textId).innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById(btnId);
+    btn.classList.add('copied');
+    const original = btn.innerHTML;
+    btn.innerHTML = '✓ Copied!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = original;
+    }, 2000);
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('learn-overlay').classList.contains('open')) {
+    toggleLearningOverlay();
+  }
+});
+</script>
+
+</body>
+</html>

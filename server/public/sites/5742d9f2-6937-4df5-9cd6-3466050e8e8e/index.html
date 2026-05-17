@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meeting Action Tracker — May 12, 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  
+  .prompt-box { 
+    background:#0F172A; color:#E2E8F0; 
+    font-family: 'SF Mono', Monaco, Consolas, monospace; 
+    font-size: 12.5px; line-height: 1.6; white-space:pre-wrap; 
+  }
+  .copy-btn { transition: all 0.2s; }
+  .copy-btn:hover { background:#374151; }
+  .copy-btn.copied { background:#16A34A !important; color:white !important; }
+  
+  .ceo-quote { 
+    border-left: 3px solid #D97706; 
+    background: #FEF3C7; 
+    padding: 10px 14px; 
+    font-style: italic; 
+    color: #78350F; 
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  
+  .status-dot { 
+    width: 8px; height: 8px; border-radius: 50%; 
+    display: inline-block; flex-shrink: 0; 
+  }
+  .dot-end { background: #DC2626; }
+  .dot-close { background: #EA580C; }
+  .dot-active { background: #2563EB; }
+  .dot-submit { background: #7C3AED; }
+  .dot-done { background: #16A34A; }
+  
+  .badge-end { background: #DC2626; }
+  .badge-close { background: #EA580C; }
+  .badge-active { background: #2563EB; }
+  .badge-submit { background: #7C3AED; }
+  .badge-done { background: #16A34A; }
+  
+  .client-nav { 
+    background: #F9FAFB; 
+    height: calc(100vh - 280px); 
+    overflow-y: auto;
+  }
+  .client-nav::-webkit-scrollbar { width: 6px; }
+  .client-nav::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+  
+  .client-tab { 
+    border-left: 4px solid transparent; 
+    transition: all 0.15s; 
+    cursor: pointer;
+  }
+  .client-tab:hover { background: white; }
+  .client-tab.active { background: white; border-left-color: #2563EB; }
+  
+  .client-detail { display: none; }
+  .client-detail.active { display: block; }
+  
+  .client-detail-panel { 
+    height: calc(100vh - 280px); 
+    overflow-y: auto;
+  }
+  .client-detail-panel::-webkit-scrollbar { width: 6px; }
+  .client-detail-panel::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+  
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  .filter-btn { transition: all 0.15s; }
+  .filter-btn:hover { transform: translateY(-1px); }
+  
+  details summary { cursor: pointer; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  details[open] summary .chev { transform: rotate(90deg); }
+  .chev { transition: transform 0.2s; display: inline-block; }
+</style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+<!-- TOP HEADER -->
+<header class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 py-3">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h1 class="text-xl font-bold">Meeting Action Tracker</h1>
+        <p class="text-xs text-gray-500">CEO + PM Review Meeting · May 12, 2026 · 8 clients · 5 learning points</p>
+      </div>
+      <div class="text-right">
+        <div class="text-xs text-gray-500">Pending across portfolio</div>
+        <div class="text-lg font-bold text-red-700">$5,425</div>
+      </div>
+    </div>
+    
+    <div class="grid grid-cols-6 gap-2">
+      <button onclick="filterClients('end', this)" class="filter-btn bg-red-50 border border-red-300 rounded p-2 hover:bg-red-100 text-left">
+        <div class="text-2xl font-bold text-red-700">3</div>
+        <div class="text-xs text-red-800 font-semibold">END THIS WEEK</div>
+      </button>
+      <button onclick="filterClients('close', this)" class="filter-btn bg-orange-50 border border-orange-300 rounded p-2 hover:bg-orange-100 text-left">
+        <div class="text-2xl font-bold text-orange-700">2</div>
+        <div class="text-xs text-orange-800 font-semibold">CLOSE THIS MONTH</div>
+      </button>
+      <button onclick="filterClients('active', this)" class="filter-btn bg-blue-50 border border-blue-300 rounded p-2 hover:bg-blue-100 text-left">
+        <div class="text-2xl font-bold text-blue-700">2</div>
+        <div class="text-xs text-blue-800 font-semibold">ACTIVE — PUSH</div>
+      </button>
+      <button onclick="filterClients('submit', this)" class="filter-btn bg-purple-50 border border-purple-300 rounded p-2 hover:bg-purple-100 text-left">
+        <div class="text-2xl font-bold text-purple-700">0</div>
+        <div class="text-xs text-purple-800 font-semibold">SUBMITTED</div>
+      </button>
+      <button onclick="filterClients('done', this)" class="filter-btn bg-green-50 border border-green-300 rounded p-2 hover:bg-green-100 text-left">
+        <div class="text-2xl font-bold text-green-700">1</div>
+        <div class="text-xs text-green-800 font-semibold">ALREADY ENDED</div>
+      </button>
+      <button onclick="filterClients('all', this)" class="filter-btn bg-gray-100 border-2 border-gray-700 rounded p-2 hover:bg-gray-200 text-left active-filter">
+        <div class="text-2xl font-bold text-gray-900">8</div>
+        <div class="text-xs text-gray-800 font-semibold">SHOW ALL</div>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-6 py-5">
+  
+  <!-- LEARNING POINTS (collapsible) -->
+  <details class="bg-white rounded-lg border-2 border-amber-300 shadow-sm mb-5" open>
+    <summary class="px-5 py-3 border-b border-amber-200 bg-amber-50 flex items-center gap-2">
+      <span class="chev text-amber-700">▶</span>
+      <h2 class="text-lg font-bold text-amber-900 flex-1">📚 Learning Points & Rules From This Meeting</h2>
+      <span class="text-xs text-amber-700">5 rules · click to collapse</span>
+    </summary>
+    <div class="divide-y divide-gray-100">
+      
+      <div class="px-5 py-3">
+        <div class="flex gap-3 items-start">
+          <div class="w-7 h-7 rounded-full bg-amber-600 text-white font-bold text-sm flex items-center justify-center flex-shrink-0">1</div>
+          <div class="flex-1">
+            <div class="font-bold text-gray-900 mb-1">Daily Claude Updates — No Exceptions</div>
+            <p class="text-sm text-gray-700 mb-2">Every PM must paste daily Upwork messages into Claude project knowledge. Even a one-word 'yes' from the client must be logged.</p>
+            <div class="ceo-quote">"Now every day you have to keep putting messages in Claude, everyone puts them. Even if a small 'yes' comes, I put that in too."</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="px-5 py-3">
+        <div class="flex gap-3 items-start">
+          <div class="w-7 h-7 rounded-full bg-amber-600 text-white font-bold text-sm flex items-center justify-center flex-shrink-0">2</div>
+          <div class="flex-1">
+            <div class="font-bold text-gray-900 mb-1">4x Written Confirmation Before Development</div>
+            <p class="text-sm text-gray-700 mb-2">Never start development before written design approval. Confirm 4 times in writing: 'Confirm, should I start, start, start, start.' Then homepage development, then other pages one by one.</p>
+            <div class="ceo-quote">"We have to take it in written that the home page is done, confirm it four times. Then when the homepage development is done, then the other pages, and then get pages approved one by one."</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="px-5 py-3">
+        <div class="flex gap-3 items-start">
+          <div class="w-7 h-7 rounded-full bg-amber-600 text-white font-bold text-sm flex items-center justify-center flex-shrink-0">3</div>
+          <div class="flex-1">
+            <div class="font-bold text-gray-900 mb-1">Direction Change = Amount Change</div>
+            <p class="text-sm text-gray-700 mb-2">When a client changes design direction, the amount must change. Say it plainly.</p>
+            <div class="ceo-quote">"As soon as he changed the direction, he changed the amount. Saying 'Yes, so you changed the direction. If you change the direction, it will cost you extra.' He said, 'No problem, I'll pay.'"</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="px-5 py-3">
+        <div class="flex gap-3 items-start">
+          <div class="w-7 h-7 rounded-full bg-amber-600 text-white font-bold text-sm flex items-center justify-center flex-shrink-0">4</div>
+          <div class="flex-1">
+            <div class="font-bold text-gray-900 mb-1">Cohesive Follow-Ups — Feed Previous Messages To AI</div>
+            <p class="text-sm text-gray-700 mb-2">Multiple follow-ups must be cohesively connected. When using AI to draft follow-ups, paste your previous messages into the prompt so the AI understands context.</p>
+            <div class="ceo-quote">"Future follow-up messages should be cohesively connected to previous messages rather than just repeating the same text."</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="px-5 py-3 bg-amber-50">
+        <div class="flex gap-3 items-start">
+          <div class="w-7 h-7 rounded-full bg-red-700 text-white font-bold text-sm flex items-center justify-center flex-shrink-0">★</div>
+          <div class="flex-1">
+            <div class="font-bold text-gray-900 mb-1">Add 'Client Happiness/Mood' Metric Separate From Project Health</div>
+            <p class="text-sm text-gray-700 mb-2">CEO explicitly identified: current dashboard flags at-risk projects based on 'Project Health' only. A delayed project is NOT the same as a dissatisfied client. Must add separate Client Happiness/Mood metric.</p>
+            <div class="ceo-quote">"The AI currently flags at-risk projects based on 'Project Health', but the team plans to add a 'Client Happiness/Mood' metric to differentiate between a delayed project and a dissatisfied client."</div>
+            <div class="mt-2 text-xs bg-green-100 text-green-900 px-2 py-1 rounded inline-block font-semibold">✓ Implemented in Layer 1 v4.2 — Today's Mood now tracked separately</div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </details>
+  
+  <!-- MAIN 30/70 SPLIT -->
+  <div class="flex bg-white border-2 border-gray-200 rounded-lg shadow-sm overflow-hidden">
+    
+    <!-- LEFT PANEL: 30% -->
+    <aside class="client-nav border-r border-gray-200" style="width: 30%; min-width: 280px;">
+      
+      <div class="bg-gray-100 px-4 py-2 border-b border-gray-200 sticky top-0 z-10">
+        <div class="text-xs font-bold text-gray-700 uppercase tracking-wider">Client Action Plans</div>
+        <div class="text-xs text-gray-500">8 clients · click to view</div>
+      </div>
+      
+      <!-- Client 1: Amrit Sandhu (end - active default) -->
+      <div class="client-tab active px-4 py-3 border-b border-gray-100" data-status="end" onclick="selectClient('amritsandhu', this)">
+        <div class="flex items-start justify-between mb-1">
+          <div class="flex items-center gap-2">
+            <span class="status-dot dot-end"></span>
+            <span class="font-semibold text-sm text-gray-900">Amrit Sandhu</span>
+          </div>
+          <span class="badge-end text-white text-[10px] font-bold px-1.5 py-0.5 rounded">END</span>
+        </div>
+        <div class="text-xs text-gray-600 mb-1">Inspired Evolution (Squarespace)</div>
+        <div class="text-xs font-semibold text-red-700">$750 LIKELY LOST</div>
+        <div class="text-xs text-gray-500 mt-1 line-clamp-2">Do NOT follow up. Wait for auto-release May 20-22. Accept $1,250 worst-case loss.</div>
+      </div>
+      
+      <!-- Client 2: John Rob McNeil (end) -->
+      <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="end" onclick="selectClient('johnrobmcneil', this)">
+        <div class="flex items-start justify-between mb-1">
+          <div class="flex items-center gap-2">
+            <span class="status-dot dot-end"></span>
+            <span class="font-semibold text-sm text-gray-900">John Rob McNeil</span>
+          </div>
+          <span class="badge-end text-white text-[10px] font-bold px-1.5 py-0.5 rounded">END</span>
+        </div>
+        <div class="text-xs text-gray-600 mb-1">Unbreakable Inc (Apparel POD)</div>
+        <div class="text-xs font-semibold text-orange-700">$100 PENDING</div>
+        <div class="text-xs text-gray-500 mt-1 line-clamp-2">Send thank-you message + final close. Get 5-star review TODAY.</div>
+      </div>
+      
+      <!-- Client 3: Demetrius Robinson (end) -->
+      <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="end" onclick="selectClient('demetriusrobinson', this)">
+        <div class="flex items-start justify-between mb-1">
+          <div class="flex items-center gap-2">
+            <span class="status-dot dot-end"></span>
+            <span class="font-semibold text-sm text-gray-900">Demetrius Robinson</span>
+          </div>
+          <span class="badge-end text-white text-[10px] font-bold px-1.5 py-0.5 rounded">END</span>
+        </div>
+        <div class="text-xs text-gray-600 mb-1">Earned Excellence (coaching)</div>
+        <div class="text-xs font-semibold text-orange-700">$125 PENDING</div>
+        <div class="text-xs text-gray-500 mt-1 line-clamp-2">Close this week. Do NOT accept new scope under current contract.</div>
+      </div>
+      
+      <!-- Client 4: Romain Galea (close) -->
+      <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="close" onclick="selectClient('romaingalea', this)">
+        <div class="flex items-start justify-between mb-1">
+          <div class="flex items-center gap-2">
+            <span class="status-dot dot-close"></span>
+            <span class="font-semibold text-sm text-gray-900">Romain Galea</span>
+          </div>
+          <span class="badge-close text-white text-[10px] font-bold px-1.5 py-0.5 rounded">CLOSE</span>
+        </div>
+        <div class="text-xs text-gray-600 mb-1">Medicings (Medical eCom) · ★ PREMIUM</div>
+        <div class="text-xs font-semibold text-red-700">$3,200 OUTSTANDING</div>
+        <div class="text-xs text-gray-500 mt-1 line-clamp-2">Recovery message addressing 2 design rejections. Premium client at dispute risk.</div>
+      </div>
+      
+      <!-- Client 5: Brittany Britten (close) -->
+      <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="close" onclick="selectClient('brittanybritten', this)">
+        <div class="flex items-start justify-between mb-1">
+          <div class="flex items-center gap-2">
+            <span class="status-dot dot-close"></span>
+            <span class="font-semibold text-sm text-gray-900">Brittany Britten</span>
+          </div>
+          <span class="badge-close text-white text-[10px] font-bold px-1.5 py-0.5 rounded">CLOSE</span>
+        </div>
+        <div class="text-xs text-gray-600 mb-1">MIMU (Lifestyle Apparel)</div>
+        <div class="text-xs font-semibold text-orange-700">$1,450 STALLED</div>
+        <div class="text-xs text-gray-500 mt-1 line-clamp-2">Happy client, dead project (174 days past deadline). Propose close-out call.</div>
+      </div>
+      
+      <!-- Client 6: Patrick Kane (active) -->
+      <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="active" onclick="selectClient('patrickkane', this)">
+        <div class="flex items-start justify-between mb-1">
+          <div class="flex items-center gap-2">
+            <span class="status-dot dot-active"></span>
+            <span class="font-semibold text-sm text-gray-900">Patrick Kane</span>
+          </div>
+          <span class="badge-active text-white text-[10px] font-bold px-1.5 py-0.5 rounded">ACTIVE</span>
+        </div>
+        <div class="text-xs text-gray-600 mb-1">MSC (Disney Alert Service)</div>
+        <div class="text-xs font-semibold text-blue-700">$2,200 ACTIVE</div>
+        <div class="text-xs text-gray-500 mt-1 line-clamp-2">Recovery working. Ask for admin credentials proactively this week.</div>
+      </div>
+      
+      <!-- Client 7: Jay Natarajan (active) -->
+      <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="active" onclick="selectClient('jaynatarajan', this)">
+        <div class="flex items-start justify-between mb-1">
+          <div class="flex items-center gap-2">
+            <span class="status-dot dot-active"></span>
+            <span class="font-semibold text-sm text-gray-900">Jay Natarajan</span>
+          </div>
+          <span class="badge-active text-white text-[10px] font-bold px-1.5 py-0.5 rounded">ACTIVE</span>
+        </div>
+        <div class="text-xs text-gray-600 mb-1">JALIN (Enterprise AI) · ★ PREMIUM</div>
+        <div class="text-xs font-semibold text-blue-700">$4,000 PREMIUM</div>
+        <div class="text-xs text-gray-500 mt-1 line-clamp-2">Push Yuvraj for weekly meeting cadence. $4K sitting unreleased.</div>
+      </div>
+      
+      <!-- Client 8: Manuel Castello (done) -->
+      <div class="client-tab px-4 py-3 border-b border-gray-100" data-status="done" onclick="selectClient('manuelcastello', this)">
+        <div class="flex items-start justify-between mb-1">
+          <div class="flex items-center gap-2">
+            <span class="status-dot dot-done"></span>
+            <span class="font-semibold text-sm text-gray-900">Manuel Castello</span>
+          </div>
+          <span class="badge-done text-white text-[10px] font-bold px-1.5 py-0.5 rounded">DONE</span>
+        </div>
+        <div class="text-xs text-gray-600 mb-1">Blackmailing Client (closed)</div>
+        <div class="text-xs font-semibold text-gray-600">$900 LOST</div>
+        <div class="text-xs text-gray-500 mt-1 line-clamp-2">Already ended. No further action needed.</div>
+      </div>
+      
+    </aside>
+    
+    <!-- RIGHT PANEL: 70% -->
+    <main class="client-detail-panel flex-1 p-6">
+      
+      <!-- CLIENT 1: Amrit Sandhu (default visible) -->
+      <div id="detail-amritsandhu" class="client-detail active">
+        
+        <div class="flex items-start justify-between flex-wrap gap-2 pb-4 mb-4 border-b border-gray-200">
+          <div>
+            <div class="flex items-center gap-3 mb-1">
+              <span class="text-xs font-bold text-gray-400">#1</span>
+              <h2 class="text-xl font-bold text-gray-900">Amrit Sandhu</h2>
+            </div>
+            <p class="text-sm text-gray-600">Inspired Evolution (Squarespace) · PM: Chandresh Kathiriya</p>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <span class="badge-end text-white text-xs font-bold px-3 py-1 rounded">END THIS WEEK</span>
+            <span class="bg-white border border-gray-300 text-xs font-bold px-2 py-1 rounded text-red-700">$750 LIKELY LOST</span>
+          </div>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+          <p class="text-sm text-gray-800 leading-relaxed">Client terminated May 8 citing direction mismatch. M1 of $750 was submitted but client never approved. Despite design rejection twice, development was started after client said 'I want development fast.' That decision broke the trust. Client may dispute — if so, agency has documentation (Doc file of all pages, multiple submission links).</p>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+          <p class="text-sm text-gray-800 leading-relaxed">Do NOT take any more follow-ups. Project is dead. If client disputes, defend with documentation. Wait until May 20-22 for auto-release. Same theme will be applied internally elsewhere to recover some loss. Accept $1,250 worst-case loss and move on.</p>
+        </div>
+        
+        <div class="ceo-quote mb-4">"All our issues, our mistakes... why wasn't it tracked in this? Now every day you have to keep putting messages in Claude. This client is out of our control."</div>
+        
+        <div class="mt-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Amrit's Claude Project</div>
+          <div class="relative">
+            <button id="cbtn-amritsandhu" onclick="copyText('cbtn-amritsandhu','ptxt-amritsandhu')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+            <div id="ptxt-amritsandhu" class="prompt-box rounded p-4 pr-24">Generate the closure response for Amrit Sandhu (Inspired Evolution).
+
+Context:
+- Client terminated the project on May 8 citing 'significant gap between direction we were aiming for and final delivery'
+- M1 of $750 was submitted Feb 26 but client never paid
+- Multiple design rejections occurred before development started
+- Auto-release expected around May 20-22
+
+What I need:
+A short, professional final response that:
+1. Acknowledges the client's decision without arguing
+2. Does NOT defend past work or explain agency mistakes
+3. Confirms the M1 work was delivered (with reference to the Doc file and design page links already shared)
+4. Offers no resistance, no requests, no follow-up plan
+5. Tone: graceful, brief, closes the door cleanly
+
+Keep it under 6 sentences. The goal is dignified exit, not recovery.</div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- CLIENT 2: John Rob McNeil -->
+      <div id="detail-johnrobmcneil" class="client-detail">
+        
+        <div class="flex items-start justify-between flex-wrap gap-2 pb-4 mb-4 border-b border-gray-200">
+          <div>
+            <div class="flex items-center gap-3 mb-1">
+              <span class="text-xs font-bold text-gray-400">#2</span>
+              <h2 class="text-xl font-bold text-gray-900">John Rob McNeil</h2>
+            </div>
+            <p class="text-sm text-gray-600">Unbreakable Inc (Apparel POD) · PM: Hemang Vasani</p>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <span class="badge-end text-white text-xs font-bold px-3 py-1 rounded">END THIS WEEK</span>
+            <span class="bg-white border border-gray-300 text-xs font-bold px-2 py-1 rounded text-orange-700">$100 PENDING</span>
+          </div>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+          <p class="text-sm text-gray-800 leading-relaxed">Total project was $2,300. $2,200 released. Client became completely aggressive in Zoom meeting led by Yuvraj — lost confidence, deleted all active dummy products. Client doesn't understand Shopify backend limitation (filters need 2+ active variants). Only task remaining is connecting the payment gateway.</p>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+          <p class="text-sm text-gray-800 leading-relaxed">Send a thank-you message: 'Thank you again very much, your assistance is greatly appreciated.' Do NOT use casual replies like 'You are welcome.' Clear the final $100. Get the review TODAY. Tell client: 'The project is almost done, please be active for 24 hours so I can fix the final issue and end this contract.'</p>
+        </div>
+        
+        <div class="ceo-quote mb-4">"Thank you again very much, your assistance is greatly appreciated. (The CEO explicitly warned not to use casual replies like 'You are welcome'.)"</div>
+        
+        <div class="mt-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In John's Claude Project</div>
+          <div class="relative">
+            <button id="cbtn-johnrobmcneil" onclick="copyText('cbtn-johnrobmcneil','ptxt-johnrobmcneil')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+            <div id="ptxt-johnrobmcneil" class="prompt-box rounded p-4 pr-24">Generate the closing message sequence for John Rob McNeil (Unbreakable Inc, Apparel POD).
+
+Context:
+- Total project: $2,300. Released: $2,200. Pending: $100.
+- Only the payment gateway connection remains.
+- Client had an aggressive April 1 Zoom meeting and lost confidence — was very frustrated.
+- Client is technically not strong (did not understand Shopify filter variant requirement).
+- We want to close cleanly with a 5-star review this week.
+
+What I need — write TWO messages:
+
+MESSAGE 1 — Appreciation Message (send first):
+Exactly this tone: 'Thank you again very much, your assistance is greatly appreciated.' Expand to 2-3 warm sentences but do NOT use casual phrases like 'You are welcome.' Maintain professional warmth.
+
+MESSAGE 2 — Final Close Message (send right after):
+Tell the client the project is almost done. Ask him to be active for the next 24 hours so we can fix the final payment gateway issue and end the contract cleanly. Frame it as a small specific ask, not a request for a meeting.
+
+Both messages should sound calm and confident. The relationship is fragile — don't say anything that reopens past frustrations.</div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- CLIENT 3: Demetrius Robinson -->
+      <div id="detail-demetriusrobinson" class="client-detail">
+        
+        <div class="flex items-start justify-between flex-wrap gap-2 pb-4 mb-4 border-b border-gray-200">
+          <div>
+            <div class="flex items-center gap-3 mb-1">
+              <span class="text-xs font-bold text-gray-400">#3</span>
+              <h2 class="text-xl font-bold text-gray-900">Demetrius Robinson</h2>
+            </div>
+            <p class="text-sm text-gray-600">Earned Excellence (coaching) · PM: Chandresh Kathiriya</p>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <span class="badge-end text-white text-xs font-bold px-3 py-1 rounded">END THIS WEEK</span>
+            <span class="bg-white border border-gray-300 text-xs font-bold px-2 py-1 rounded text-orange-700">$125 PENDING</span>
+          </div>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+          <p class="text-sm text-gray-800 leading-relaxed">Entire project complete except $125 Google Console task. Following last follow-up, client promised to review and close this week.</p>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+          <p class="text-sm text-gray-800 leading-relaxed">Close this week. CRITICAL RULE: do NOT accept any new scope under this current contract. If client requests new work, end this contract first, take new work as a fresh agreement OR as a bonus on this one.</p>
+        </div>
+        
+        <div class="ceo-quote mb-4">"This project absolutely must be closed this week. If the client requests new work, the current contract must be ended, and the new work should be added as a bonus or under a fresh agreement."</div>
+        
+        <div class="mt-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Demetrius' Claude Project</div>
+          <div class="relative">
+            <button id="cbtn-demetriusrobinson" onclick="copyText('cbtn-demetriusrobinson','ptxt-demetriusrobinson')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+            <div id="ptxt-demetriusrobinson" class="prompt-box rounded p-4 pr-24">Generate a closing message for Demetrius Robinson (Earned Excellence coaching).
+
+Context:
+- Entire project complete except final $125 Google Console task
+- Client promised in last follow-up to review and close this week
+- Relationship is healthy — no concealment or frustration on record
+
+What I need:
+A short message that:
+1. Confirms we have completed the Google Console setup
+2. Asks him to release the final milestone and leave a review when he has 5 minutes
+3. Does NOT propose any new scope or invite expansion
+4. Closes with one warm line — not a sales pitch
+
+Tone: warm, professional, brief
+Length: 4-5 sentences</div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- CLIENT 4: Romain Galea (MEDICINGS) -->
+      <div id="detail-romaingalea" class="client-detail">
+        
+        <div class="flex items-start justify-between flex-wrap gap-2 pb-4 mb-4 border-b border-gray-200">
+          <div>
+            <div class="flex items-center gap-3 mb-1">
+              <span class="text-xs font-bold text-gray-400">#4</span>
+              <h2 class="text-xl font-bold text-gray-900">Romain Galea</h2>
+              <span class="bg-yellow-100 text-yellow-900 text-xs font-bold px-2 py-1 rounded">★ PREMIUM</span>
+            </div>
+            <p class="text-sm text-gray-600">Medicings (Medical eCommerce) · PM: Hemang Vasani</p>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <span class="badge-close text-white text-xs font-bold px-3 py-1 rounded">CLOSE THIS MONTH</span>
+            <span class="bg-white border border-gray-300 text-xs font-bold px-2 py-1 rounded text-red-700">$3,200 OUTSTANDING</span>
+          </div>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+          <p class="text-sm text-gray-800 leading-relaxed">Premium client at high risk. $5,800 contract, $2,600 released, $3,200 outstanding ($1,800 active M3 + $1,400 not yet funded). Two design rejections in March sitting unaddressed. Today's mood dropped 12 points after client sent curt "noted" to our content request. This is the classic MEDICINGS pattern — praise has been masking declining trust.</p>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+          <p class="text-sm text-gray-800 leading-relaxed">Recovery message addressing both design rejections directly. Acknowledge the gap, propose a fresh design call this week. SHARE WITH LEADERSHIP BEFORE SENDING — this is premium money, $3,200 at dispute risk if we get the message wrong.</p>
+        </div>
+        
+        <div class="ceo-quote mb-4">"This is the MEDICINGS pattern — praise compensating for declining trust. We're one bad message away from dispute. Get this in front of me before sending."</div>
+        
+        <div class="mt-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In Medicings Claude Project</div>
+          <div class="relative">
+            <button id="cbtn-romaingalea" onclick="copyText('cbtn-romaingalea','ptxt-romaingalea')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+            <div id="ptxt-romaingalea" class="prompt-box rounded p-4 pr-24">Generate action pack — Recovery message for Romain Galea (Medicings).
+
+Context:
+- Premium client. $3,200 outstanding ($1,800 active M3 + $1,400 not funded).
+- Two design rejections in March sitting unaddressed.
+- May 13: Client sent curt "noted" after we asked for content.
+- Today's Mood dropped 12 points (40 → 28) — sharp signal.
+- Overall happiness 35, declining trajectory.
+- Classic MEDICINGS pattern (praise masking decline).
+
+Before drafting, paste the last 2 messages we sent this client into this thread. The new message must build on them, not repeat.
+
+What I need:
+A recovery message that:
+1. Acknowledges the two design rejections directly (don't pretend they didn't happen)
+2. Owns the gap without grovelling or excessive apology
+3. Proposes ONE concrete next step — a fresh design call this week with specific time options
+4. Does NOT promise scope additions or refunds
+5. Does NOT request anything from the client beyond the call
+
+Tone: warm, owns the gap, specific, confident
+Length: 8-10 sentences
+
+Mark this for leadership review before sending. Premium money at risk.</div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- CLIENT 5: Brittany Britten (MIMU) -->
+      <div id="detail-brittanybritten" class="client-detail">
+        
+        <div class="flex items-start justify-between flex-wrap gap-2 pb-4 mb-4 border-b border-gray-200">
+          <div>
+            <div class="flex items-center gap-3 mb-1">
+              <span class="text-xs font-bold text-gray-400">#5</span>
+              <h2 class="text-xl font-bold text-gray-900">Brittany Britten</h2>
+            </div>
+            <p class="text-sm text-gray-600">MIMU (Lifestyle Apparel) · PM: Hemang Goswami</p>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <span class="badge-close text-white text-xs font-bold px-3 py-1 rounded">CLOSE THIS MONTH</span>
+            <span class="bg-white border border-gray-300 text-xs font-bold px-2 py-1 rounded text-orange-700">$1,450 STALLED</span>
+          </div>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+          <p class="text-sm text-gray-800 leading-relaxed">Classic MIMU pattern. Client is genuinely happy (82 overall happiness, stable). Project is dead — 174 days past original deadline, stuck at 80% for 174 days. M3 active milestone of $1,450 waiting for client trigger. She sent a warm message yesterday about visiting family — relationship is intact, but the project is going nowhere.</p>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+          <p class="text-sm text-gray-800 leading-relaxed">Use her existing warmth as the foundation. Propose a 30-minute call to lock in launch sequence with specific dates. Small commitments, easy yes for her. Don't ask for more time — ask for a date.</p>
+        </div>
+        
+        <div class="ceo-quote mb-4">"Happy client, dead project. Don't let satisfaction fool you — 174 days is the project dying anyway. Convert her warmth into momentum or lose the milestone."</div>
+        
+        <div class="mt-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In MIMU Claude Project</div>
+          <div class="relative">
+            <button id="cbtn-brittanybritten" onclick="copyText('cbtn-brittanybritten','ptxt-brittanybritten')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+            <div id="ptxt-brittanybritten" class="prompt-box rounded p-4 pr-24">Generate action pack — Buy-time / closure-pivot message for Brittany Britten (MIMU).
+
+Context:
+- Project is 174 days past original deadline.
+- Stuck at 80% completion for 174 days.
+- $1,450 M3 active milestone waiting for client trigger.
+- Client is genuinely happy (82 overall happiness, stable, warm).
+- She sent a warm message yesterday about visiting family.
+- MIMU pattern: happy client + dead project.
+
+Paste the last 2 messages we sent her into this thread before drafting. The new message must reference them, not repeat.
+
+What I need:
+A message that:
+1. Acknowledges her recent warmth (the family visit message) briefly — one sentence
+2. Names the project status honestly without sounding desperate
+3. Proposes a 30-minute call this week with 3 specific time options
+4. Frames the call as "let's lock in the launch sequence together" — easy yes for her
+5. Names what we'll cover in the call (3 bullet points)
+
+Tone: warm, confident, specific
+Length: 6-8 sentences
+
+The goal: convert her happiness into momentum. Don't sell more work; sell a finish line.</div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- CLIENT 6: Patrick Kane -->
+      <div id="detail-patrickkane" class="client-detail">
+        
+        <div class="flex items-start justify-between flex-wrap gap-2 pb-4 mb-4 border-b border-gray-200">
+          <div>
+            <div class="flex items-center gap-3 mb-1">
+              <span class="text-xs font-bold text-gray-400">#6</span>
+              <h2 class="text-xl font-bold text-gray-900">Patrick Kane</h2>
+            </div>
+            <p class="text-sm text-gray-600">MSC Magic Stay Club (Disney Alerts) · PM: Binka Patel</p>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <span class="badge-active text-white text-xs font-bold px-3 py-1 rounded">ACTIVE — PUSH</span>
+            <span class="bg-white border border-gray-300 text-xs font-bold px-2 py-1 rounded text-blue-700">$2,200 ACTIVE</span>
+          </div>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+          <p class="text-sm text-gray-800 leading-relaxed">Recovery from earlier MVP-without-sign-off damage is working. Today's mood +8 (60 → 68), client engaged warmly on Disney booking flow yesterday. Sent categorized feedback, treating us as experts again. Progress: 72% (up from 68% yesterday). 17 days to target close.</p>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+          <p class="text-sm text-gray-800 leading-relaxed">Send proactive admin credential request today — get ahead of the handover so it's ready when feedback wraps. Confirm daily updates will continue. Mention parallel Claude AI QA on feedback for confidence.</p>
+        </div>
+        
+        <div class="ceo-quote mb-4">"Recovery is working. Don't break the momentum by going quiet. Ask for credentials proactively this week — show we're thinking ahead."</div>
+        
+        <div class="mt-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In MSC Claude Project</div>
+          <div class="relative">
+            <button id="cbtn-patrickkane" onclick="copyText('cbtn-patrickkane','ptxt-patrickkane')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+            <div id="ptxt-patrickkane" class="prompt-box rounded p-4 pr-24">Generate action pack — Proactive update message for Patrick Kane (MSC).
+
+Context:
+- Recovery in progress. Today's Mood 72 (up from 64). Overall happiness 65 stable.
+- Project at 72% (up from 68% yesterday).
+- 17 days to target close (May 31).
+- Yesterday: client sent categorized feedback on Disney booking flow, treating us as experts.
+- Previous damage from MVP-without-sign-off is fading.
+
+Paste the last message we sent into this thread before drafting.
+
+What I need:
+A proactive message that:
+1. Confirms we're working through his categorized feedback (specific items if you have them)
+2. Asks for admin credentials proactively so handover is ready when feedback wraps
+3. Mentions we're running parallel Claude AI QA alongside manual QA for confidence
+4. Confirms the daily updates will continue
+5. Closes with a confident date — "you'll hear from me again Friday with [X]"
+
+Tone: matter-of-fact, confident, specific dates
+Length: 5-6 sentences
+
+This is C-type message (buy-time / proactive update). Protect the recovery — don't promise things you can't deliver.</div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- CLIENT 7: Jay Natarajan (JALIN) -->
+      <div id="detail-jaynatarajan" class="client-detail">
+        
+        <div class="flex items-start justify-between flex-wrap gap-2 pb-4 mb-4 border-b border-gray-200">
+          <div>
+            <div class="flex items-center gap-3 mb-1">
+              <span class="text-xs font-bold text-gray-400">#7</span>
+              <h2 class="text-xl font-bold text-gray-900">Jay Natarajan</h2>
+              <span class="bg-yellow-100 text-yellow-900 text-xs font-bold px-2 py-1 rounded">★ PREMIUM</span>
+            </div>
+            <p class="text-sm text-gray-600">JALIN (Enterprise AI Consulting) · PM: Hemang Vasani</p>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <span class="badge-active text-white text-xs font-bold px-3 py-1 rounded">ACTIVE — PUSH</span>
+            <span class="bg-white border border-gray-300 text-xs font-bold px-2 py-1 rounded text-blue-700">$4,000 PREMIUM</span>
+          </div>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+          <p class="text-sm text-gray-800 leading-relaxed">$5,100 premium contract. $1,100 released. $4,000 outstanding (M2 active $1,700, M3-M4 pending). Client only communicates in meetings via Yuvraj — refuses async feedback. Last meeting approved 2 A4 pages, Webflow access shared. No new message in 3 days but momentum is steady. Communication channel is the constraint, not trust.</p>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+          <p class="text-sm text-gray-800 leading-relaxed">Push Yuvraj to schedule weekly meeting cadence. Use those meetings to lock approvals and trigger milestone releases. Don't push async — work within Jay's preferred channel. $4,000 premium sitting; this is high-leverage.</p>
+        </div>
+        
+        <div class="ceo-quote mb-4">"Jay only talks in meetings. Yuvraj has to schedule weekly cadence — every meeting, we close one milestone. That's how $4K moves."</div>
+        
+        <div class="mt-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">💬 Prompt To Paste In JALIN Claude Project</div>
+          <div class="relative">
+            <button id="cbtn-jaynatarajan" onclick="copyText('cbtn-jaynatarajan','ptxt-jaynatarajan')" class="copy-btn absolute top-2 right-2 bg-gray-700 text-white text-xs px-3 py-1 rounded font-semibold z-10">📋 Copy</button>
+            <div id="ptxt-jaynatarajan" class="prompt-box rounded p-4 pr-24">Generate action pack — Post-meeting summary message for Jay Natarajan (JALIN).
+
+Context:
+- Premium client, $4,000 outstanding ($1,700 M2 active, M3-M4 pending).
+- Client only engages in meetings (via Yuvraj). Refuses async feedback.
+- Last meeting approved 2 A4 pages, Webflow access shared.
+- No new message in 3 days but momentum stable.
+- Communication channel is the constraint — work the meeting cadence.
+
+What I need:
+A short post-meeting summary that:
+1. Confirms what was approved in the last meeting (the 2 A4 pages)
+2. Lists 2-3 specific items pending from Jay's side (be precise, not vague)
+3. Asks for 24-hour async confirmation on those items so dev can start
+4. Proposes a weekly meeting cadence — "let's lock in a recurring slot, Thursdays at [time]?"
+5. Closes with confidence: "My goal is for us to close one milestone per meeting going forward."
+
+Tone: high-trust executive prep style. Jay values reliability — show it.
+Length: 5-6 sentences
+
+This is a B-type (Wow) message — Jay is happy, just hard to reach. Specific actionable proposal that respects his style.</div>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- CLIENT 8: Manuel Castello -->
+      <div id="detail-manuelcastello" class="client-detail">
+        
+        <div class="flex items-start justify-between flex-wrap gap-2 pb-4 mb-4 border-b border-gray-200">
+          <div>
+            <div class="flex items-center gap-3 mb-1">
+              <span class="text-xs font-bold text-gray-400">#8</span>
+              <h2 class="text-xl font-bold text-gray-900">Manuel Castello</h2>
+            </div>
+            <p class="text-sm text-gray-600">Project — Blackmailing Client (NDA closed) · PM: unspecified</p>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <span class="badge-done text-white text-xs font-bold px-3 py-1 rounded">ALREADY ENDED</span>
+            <span class="bg-white border border-gray-300 text-xs font-bold px-2 py-1 rounded text-gray-700">$900 LOST</span>
+          </div>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">📊 Current Situation</div>
+          <p class="text-sm text-gray-800 leading-relaxed">$900 contract completely ended. Client described as 'blackmailing guy.' Stopped replying and demanded all data be kept confidential. Team replied acknowledging NDA and ended contract. Absolutely $0 was released despite work done.</p>
+        </div>
+        
+        <div class="mb-4">
+          <div class="text-xs uppercase font-bold text-gray-500 mb-2 tracking-wider">🎯 Plan / Next Step (Per CEO)</div>
+          <p class="text-sm text-gray-800 leading-relaxed">Already ended. No further action needed. Project closed. Document the pattern for future client qualification — these are the signals to catch at sales stage.</p>
+        </div>
+        
+        <div class="ceo-quote mb-4">"The client stopped replying and simply demanded that all data be kept confidential. The team replied acknowledging the NDA and ended the contract."</div>
+        
+        <div class="bg-gray-100 border border-gray-300 rounded p-4 text-center text-sm text-gray-600 mt-4">
+          ✓ No action needed. This client is already closed.
+        </div>
+        
+      </div>
+      
+    </main>
+  </div>
+  
+</main>
+
+<script>
+function selectClient(id, el) {
+  document.querySelectorAll('.client-detail').forEach(d => d.classList.remove('active'));
+  const target = document.getElementById('detail-' + id);
+  if (target) target.classList.add('active');
+  
+  document.querySelectorAll('.client-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  
+  document.querySelector('.client-detail-panel').scrollTop = 0;
+}
+
+function filterClients(status, btn) {
+  // Update active filter
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active-filter'));
+  if (btn) btn.classList.add('active-filter');
+  
+  document.querySelectorAll('.client-tab').forEach(tab => {
+    if (status === 'all') {
+      tab.style.display = '';
+    } else {
+      tab.style.display = tab.dataset.status === status ? '' : 'none';
+    }
+  });
+}
+
+function copyText(btnId, textId) {
+  const text = document.getElementById(textId).innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById(btnId);
+    btn.classList.add('copied');
+    const original = btn.innerHTML;
+    btn.innerHTML = '✓ Copied!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = original;
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
